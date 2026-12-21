@@ -1,0 +1,940 @@
+{
+  "templates": [
+    {
+      "id": "00000000-0000-4000-8000-000000000001",
+      "slug": "ats-classic",
+      "name": "ATS Classic",
+      "class": "ATS",
+      "layout": "single",
+      "tier": "free",
+      "tagline": "Single-column precision, plain text and clear ruled headings.",
+      "bestForLabel": "Free export default",
+      "description": "Best starting point for portals and recruiters using automated parsing.",
+      "isMvp": true,
+      "sortOrder": 1,
+      "active": true,
+      "bestFor": [
+        "Free export default"
+      ],
+      "config": {
+        "fontFamily": "sans",
+        "defaultAccent": "#111827",
+        "defaultOrder": [
+          "summary",
+          "experience",
+          "projects",
+          "education",
+          "internships",
+          "technicalSkills",
+          "softSkills",
+          "certifications",
+          "achievements",
+          "languages",
+          "publications",
+          "volunteer"
+        ],
+        "sidebarOrder": [],
+        "sidebarKeys": []
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000002",
+      "slug": "minimalist",
+      "name": "Minimalist",
+      "class": "ATS",
+      "layout": "single",
+      "tier": "free",
+      "tagline": "Wide breathing room, understated typography, zero clutter.",
+      "bestForLabel": "Quiet & clean",
+      "description": "For candidates who want whitespace without decorative noise.",
+      "isMvp": true,
+      "sortOrder": 2,
+      "active": true,
+      "bestFor": [
+        "Quiet & clean"
+      ],
+      "config": {
+        "fontFamily": "sans",
+        "defaultAccent": "#1F2937",
+        "defaultOrder": [
+          "summary",
+          "experience",
+          "education",
+          "projects",
+          "technicalSkills",
+          "softSkills",
+          "internships",
+          "certifications",
+          "achievements",
+          "languages",
+          "publications",
+          "volunteer"
+        ],
+        "sidebarOrder": [],
+        "sidebarKeys": []
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000008",
+      "slug": "fresher",
+      "name": "Fresher",
+      "class": "ATS",
+      "layout": "single",
+      "tier": "free",
+      "tagline": "Education and projects first; one-page friendly with no fake work history.",
+      "bestForLabel": "Students & freshers",
+      "description": "Designed for first jobs and internships where projects matter most.",
+      "isMvp": true,
+      "sortOrder": 3,
+      "active": true,
+      "bestFor": [
+        "Students & freshers",
+        "Freshers",
+        "Campus placements"
+      ],
+      "config": {
+        "fontFamily": "sans",
+        "defaultAccent": "#047857",
+        "defaultOrder": [
+          "education",
+          "projects",
+          "summary",
+          "technicalSkills",
+          "internships",
+          "achievements",
+          "certifications",
+          "languages",
+          "softSkills",
+          "volunteer",
+          "publications",
+          "experience"
+        ],
+        "sidebarOrder": [],
+        "sidebarKeys": []
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000004",
+      "slug": "modern",
+      "name": "Modern",
+      "class": "Visual",
+      "layout": "sidebar-left",
+      "tier": "pro",
+      "tagline": "Two-column layout with an accent rail for skills and details.",
+      "bestForLabel": "Human readers",
+      "description": "Designed for human reviewers. Labelled Visual, not guaranteed ATS.",
+      "isMvp": true,
+      "sortOrder": 4,
+      "active": true,
+      "bestFor": [
+        "Human readers"
+      ],
+      "config": {
+        "fontFamily": "sans",
+        "defaultAccent": "#1D4ED8",
+        "defaultOrder": [
+          "summary",
+          "experience",
+          "projects",
+          "education",
+          "certifications",
+          "achievements",
+          "publications",
+          "volunteer"
+        ],
+        "sidebarOrder": [
+          "technicalSkills",
+          "softSkills",
+          "languages"
+        ],
+        "sidebarKeys": [
+          "technicalSkills",
+          "softSkills",
+          "languages"
+        ]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000007",
+      "slug": "software-engineer",
+      "name": "Software Engineer",
+      "class": "ATS",
+      "layout": "single",
+      "tier": "pro",
+      "tagline": "Text skills matrix, projects with links and reverse-chronological roles.",
+      "bestForLabel": "Developer roles",
+      "description": "Prioritises technical stack clarity, links and evidence of impact.",
+      "isMvp": true,
+      "sortOrder": 5,
+      "active": true,
+      "bestFor": [
+        "Developer roles",
+        "Software Engineer"
+      ],
+      "config": {
+        "fontFamily": "sans",
+        "defaultAccent": "#0F172A",
+        "defaultOrder": [
+          "summary",
+          "technicalSkills",
+          "experience",
+          "projects",
+          "education",
+          "certifications",
+          "achievements",
+          "internships",
+          "softSkills",
+          "publications",
+          "volunteer",
+          "languages"
+        ],
+        "sidebarOrder": [],
+        "sidebarKeys": [],
+        "skillsAsLines": true
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000015",
+      "slug": "experienced-professional",
+      "name": "Experienced Professional",
+      "class": "ATS",
+      "layout": "single",
+      "tier": "pro",
+      "tagline": "Grouped, reverse-chronological progression with clear outcomes.",
+      "bestForLabel": "Experienced hires",
+      "description": "Emphasises role progression and measurable evidence across positions.",
+      "isMvp": true,
+      "sortOrder": 6,
+      "active": true,
+      "bestFor": [
+        "Experienced hires"
+      ],
+      "config": {
+        "fontFamily": "serif",
+        "defaultAccent": "#0F172A",
+        "defaultOrder": [
+          "summary",
+          "experience",
+          "achievements",
+          "education",
+          "technicalSkills",
+          "projects",
+          "certifications",
+          "internships",
+          "softSkills",
+          "publications",
+          "volunteer",
+          "languages"
+        ],
+        "sidebarOrder": [],
+        "sidebarKeys": []
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000003",
+      "slug": "corporate",
+      "name": "Corporate",
+      "class": "ATS",
+      "layout": "single",
+      "tier": "pro",
+      "tagline": "Navy headings with a confident summary-first hierarchy.",
+      "bestForLabel": "Corporate roles",
+      "description": "Suitable for operations, finance, consulting and corporate roles.",
+      "isMvp": false,
+      "sortOrder": 7,
+      "active": false,
+      "bestFor": [
+        "Corporate roles"
+      ],
+      "config": {
+        "fontFamily": "sans",
+        "defaultAccent": "#1E3A8A",
+        "defaultOrder": [
+          "summary",
+          "experience",
+          "education",
+          "technicalSkills",
+          "certifications",
+          "achievements",
+          "projects",
+          "softSkills",
+          "internships",
+          "languages",
+          "publications",
+          "volunteer"
+        ],
+        "sidebarOrder": [],
+        "sidebarKeys": []
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000005",
+      "slug": "professional",
+      "name": "Professional",
+      "class": "ATS",
+      "layout": "single",
+      "tier": "pro",
+      "tagline": "Serif name header, compact dates and classic single-column flow.",
+      "bestForLabel": "Timeless print",
+      "description": "Works well for business, administration and general graduate roles.",
+      "isMvp": false,
+      "sortOrder": 8,
+      "active": false,
+      "bestFor": [
+        "Timeless print"
+      ],
+      "config": {
+        "fontFamily": "serif",
+        "defaultAccent": "#0F172A",
+        "defaultOrder": [
+          "summary",
+          "experience",
+          "projects",
+          "education",
+          "internships",
+          "technicalSkills",
+          "softSkills",
+          "certifications",
+          "achievements",
+          "languages",
+          "publications",
+          "volunteer"
+        ],
+        "sidebarOrder": [],
+        "sidebarKeys": []
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000006",
+      "slug": "executive",
+      "name": "Executive",
+      "class": "ATS",
+      "layout": "single",
+      "tier": "pro",
+      "tagline": "Leadership-led summary and outcomes; supports multi-page history.",
+      "bestForLabel": "Senior careers",
+      "description": "Built for experienced leaders with substantial scope and impact.",
+      "isMvp": false,
+      "sortOrder": 9,
+      "active": false,
+      "bestFor": [
+        "Senior careers"
+      ],
+      "config": {
+        "fontFamily": "serif",
+        "defaultAccent": "#1E293B",
+        "defaultOrder": [
+          "summary",
+          "experience",
+          "achievements",
+          "education",
+          "certifications",
+          "projects",
+          "technicalSkills",
+          "softSkills",
+          "volunteer",
+          "publications",
+          "languages",
+          "internships"
+        ],
+        "sidebarOrder": [],
+        "sidebarKeys": [],
+        "leadershipSummary": true
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000009",
+      "slug": "academic",
+      "name": "Academic",
+      "class": "ATS",
+      "layout": "single",
+      "tier": "pro",
+      "tagline": "Research and publication-friendly structure for multi-page CVs.",
+      "bestForLabel": "Academia & research",
+      "description": "Gives publications and research context appropriate prominence.",
+      "isMvp": false,
+      "sortOrder": 10,
+      "active": false,
+      "bestFor": [
+        "Academia & research"
+      ],
+      "config": {
+        "fontFamily": "serif",
+        "defaultAccent": "#1E3A8A",
+        "defaultOrder": [
+          "summary",
+          "education",
+          "publications",
+          "experience",
+          "projects",
+          "certifications",
+          "achievements",
+          "technicalSkills",
+          "languages",
+          "volunteer",
+          "internships",
+          "softSkills"
+        ],
+        "sidebarOrder": [],
+        "sidebarKeys": []
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000010",
+      "slug": "creative",
+      "name": "Creative",
+      "class": "Visual",
+      "layout": "sidebar-right",
+      "tier": "pro",
+      "tagline": "Bold typographic header with an asymmetric details rail.",
+      "bestForLabel": "Design & media",
+      "description": "Visual format for human-led portfolios; no personal photo required.",
+      "isMvp": false,
+      "sortOrder": 11,
+      "active": false,
+      "bestFor": [
+        "Design & media"
+      ],
+      "config": {
+        "fontFamily": "serif",
+        "defaultAccent": "#7C2D12",
+        "defaultOrder": [
+          "summary",
+          "projects",
+          "experience",
+          "achievements",
+          "education",
+          "certifications",
+          "publications",
+          "volunteer"
+        ],
+        "sidebarOrder": [
+          "technicalSkills",
+          "softSkills",
+          "languages"
+        ],
+        "sidebarKeys": [
+          "technicalSkills",
+          "softSkills",
+          "languages"
+        ]
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000011",
+      "slug": "international",
+      "name": "International",
+      "class": "ATS",
+      "layout": "single",
+      "tier": "pro",
+      "tagline": "Neutral A4/Letter layout with no age, photo or marital status fields.",
+      "bestForLabel": "International & global roles",
+      "description": "Clean reverse-chronological format with links and standard headings.",
+      "isMvp": false,
+      "sortOrder": 12,
+      "active": false,
+      "bestFor": [
+        "International & global roles"
+      ],
+      "config": {
+        "fontFamily": "sans",
+        "defaultAccent": "#1E293B",
+        "defaultOrder": [
+          "summary",
+          "experience",
+          "education",
+          "projects",
+          "technicalSkills",
+          "certifications",
+          "achievements",
+          "internships",
+          "softSkills",
+          "languages",
+          "publications",
+          "volunteer"
+        ],
+        "sidebarOrder": [],
+        "sidebarKeys": []
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000012",
+      "slug": "internship",
+      "name": "Internship",
+      "class": "ATS",
+      "layout": "single",
+      "tier": "pro",
+      "tagline": "Coursework-ready highlights, projects and campus activities up front.",
+      "bestForLabel": "Internships",
+      "description": "Structured for students applying to summer and campus internships.",
+      "isMvp": false,
+      "sortOrder": 13,
+      "active": false,
+      "bestFor": [
+        "Internships",
+        "Freshers",
+        "Campus placements"
+      ],
+      "config": {
+        "fontFamily": "sans",
+        "defaultAccent": "#1D4ED8",
+        "defaultOrder": [
+          "summary",
+          "education",
+          "projects",
+          "internships",
+          "technicalSkills",
+          "achievements",
+          "volunteer",
+          "softSkills",
+          "certifications",
+          "languages",
+          "publications",
+          "experience"
+        ],
+        "sidebarOrder": [],
+        "sidebarKeys": []
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000013",
+      "slug": "single-column-plus",
+      "name": "Single-Column Plus",
+      "class": "ATS",
+      "layout": "single",
+      "tier": "pro",
+      "tagline": "Dense, disciplined single column for long career histories.",
+      "bestForLabel": "Detailed histories",
+      "description": "Efficient density for experienced candidates with extensive content.",
+      "isMvp": false,
+      "sortOrder": 14,
+      "active": false,
+      "bestFor": [
+        "Detailed histories"
+      ],
+      "config": {
+        "fontFamily": "sans",
+        "defaultAccent": "#111827",
+        "defaultOrder": [
+          "summary",
+          "experience",
+          "projects",
+          "education",
+          "technicalSkills",
+          "certifications",
+          "achievements",
+          "internships",
+          "publications",
+          "volunteer",
+          "languages",
+          "softSkills"
+        ],
+        "sidebarOrder": [],
+        "sidebarKeys": []
+      }
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000014",
+      "slug": "two-column-balance",
+      "name": "Two-Column Balance",
+      "class": "Visual",
+      "layout": "sidebar-right",
+      "tier": "pro",
+      "tagline": "Balanced 65/35 visual split with clean, linear text reading order.",
+      "bestForLabel": "Portfolio roles",
+      "description": "Sidebar carries skills and credentials while main work stays primary.",
+      "isMvp": false,
+      "sortOrder": 15,
+      "active": false,
+      "bestFor": [
+        "Portfolio roles"
+      ],
+      "config": {
+        "fontFamily": "sans",
+        "defaultAccent": "#0F766E",
+        "defaultOrder": [
+          "summary",
+          "experience",
+          "projects",
+          "achievements",
+          "education",
+          "publications",
+          "volunteer"
+        ],
+        "sidebarOrder": [
+          "technicalSkills",
+          "softSkills",
+          "certifications",
+          "languages"
+        ],
+        "sidebarKeys": [
+          "technicalSkills",
+          "softSkills",
+          "certifications",
+          "languages"
+        ]
+      }
+    }
+  ],
+  "plans": [
+    {
+      "id": "00000000-0000-4000-8000-000000000101",
+      "code": "free",
+      "name": "Free",
+      "kind": "free",
+      "price_paise": 0,
+      "currency": "INR",
+      "billing_interval": null,
+      "interval_count": 1,
+      "duration_days": null,
+      "sort_order": 1,
+      "highlight": false,
+      "active": true,
+      "description": "Build and edit for free, use free templates and download a clean basic PDF. 15 AI credits once for registered users.",
+      "features": [
+        "1 active cloud resume",
+        "Free-tier ATS templates",
+        "Full deterministic ATS estimate",
+        "Basic PDF download on free templates",
+        "15 light AI credits once on registration"
+      ],
+      "entitlements": {
+        "scope": "account",
+        "resumeLimit": 1,
+        "templates": "free",
+        "formats": [
+          "pdf"
+        ],
+        "coverLetterExport": false,
+        "tailoring": false,
+        "lightCredits": 15,
+        "deepCredits": 0,
+        "creditReset": "once",
+        "grants": []
+      },
+      "razorpay_plan_id": null,
+      "allow_fixed_term_pass": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000102",
+      "code": "premium_download",
+      "name": "Premium Resume Download",
+      "kind": "one_time",
+      "price_paise": 14900,
+      "currency": "INR",
+      "billing_interval": null,
+      "interval_count": 1,
+      "duration_days": 30,
+      "sort_order": 2,
+      "highlight": true,
+      "active": true,
+      "description": "Unlock one chosen resume forever with premium PDF and editable DOCX downloads. No subscription and no auto-renewal.",
+      "features": [
+        "Everything unlocked for 1 chosen resume",
+        "Premium PDF & editable DOCX downloads",
+        "All templates on that resume",
+        "Re-download that resume anytime, forever",
+        "20 light credits + 2 deep runs added once",
+        "30 days of tailoring & cover letter extras"
+      ],
+      "entitlements": {
+        "scope": "resume",
+        "resumeLimit": 1,
+        "templates": "all",
+        "formats": [
+          "pdf",
+          "docx"
+        ],
+        "coverLetterExport": true,
+        "tailoring": true,
+        "lightCredits": 20,
+        "deepCredits": 2,
+        "creditReset": "none",
+        "grants": [
+          {
+            "feature": "premium_pdf",
+            "scope": "resume",
+            "lifetime": true
+          },
+          {
+            "feature": "docx_download",
+            "scope": "resume",
+            "lifetime": true
+          },
+          {
+            "feature": "premium_templates",
+            "scope": "resume",
+            "lifetime": true
+          },
+          {
+            "feature": "tailoring",
+            "scope": "account",
+            "lifetime": false,
+            "days": 30
+          },
+          {
+            "feature": "cover_letter",
+            "scope": "account",
+            "lifetime": false,
+            "days": 30
+          }
+        ]
+      },
+      "razorpay_plan_id": null,
+      "allow_fixed_term_pass": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000103",
+      "code": "pro_monthly",
+      "name": "Pro Monthly",
+      "kind": "subscription",
+      "price_paise": 29900,
+      "currency": "INR",
+      "billing_interval": "month",
+      "interval_count": 1,
+      "duration_days": 30,
+      "sort_order": 3,
+      "highlight": false,
+      "active": true,
+      "description": "For an active job search: all templates, DOCX and 300 monthly light credits with 20 deep runs.",
+      "features": [
+        "Up to 25 active cloud resumes",
+        "All 15 templates (while plan is active)",
+        "PDF and editable DOCX downloads",
+        "300 light AI credits & 20 deep runs each month",
+        "Job-specific tailoring & cover letters"
+      ],
+      "entitlements": {
+        "scope": "account",
+        "resumeLimit": 25,
+        "templates": "all",
+        "formats": [
+          "pdf",
+          "docx"
+        ],
+        "coverLetterExport": true,
+        "tailoring": true,
+        "lightCredits": 300,
+        "deepCredits": 20,
+        "creditReset": "monthly",
+        "grants": [
+          {
+            "feature": "premium_pdf",
+            "scope": "account",
+            "untilPeriodEnd": true
+          },
+          {
+            "feature": "docx_download",
+            "scope": "account",
+            "untilPeriodEnd": true
+          },
+          {
+            "feature": "premium_templates",
+            "scope": "account",
+            "untilPeriodEnd": true
+          },
+          {
+            "feature": "tailoring",
+            "scope": "account",
+            "untilPeriodEnd": true
+          },
+          {
+            "feature": "cover_letter",
+            "scope": "account",
+            "untilPeriodEnd": true
+          }
+        ]
+      },
+      "razorpay_plan_id": null,
+      "allow_fixed_term_pass": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000104",
+      "code": "pro_annual",
+      "name": "Pro Annual",
+      "kind": "subscription",
+      "price_paise": 149900,
+      "currency": "INR",
+      "billing_interval": "year",
+      "interval_count": 1,
+      "duration_days": 365,
+      "sort_order": 4,
+      "highlight": false,
+      "active": true,
+      "description": "A full year of Pro with monthly AI allowance refreshes, priced well below twelve monthly payments.",
+      "features": [
+        "Everything in Pro Monthly",
+        "Annual price equivalent to ₹125/month",
+        "300 light AI credits & 20 deep runs refreshed monthly",
+        "Up to 25 active cloud resumes",
+        "Transparent cancellation before renewal"
+      ],
+      "entitlements": {
+        "scope": "account",
+        "resumeLimit": 25,
+        "templates": "all",
+        "formats": [
+          "pdf",
+          "docx"
+        ],
+        "coverLetterExport": true,
+        "tailoring": true,
+        "lightCredits": 300,
+        "deepCredits": 20,
+        "creditReset": "monthly",
+        "grants": [
+          {
+            "feature": "premium_pdf",
+            "scope": "account",
+            "untilPeriodEnd": true
+          },
+          {
+            "feature": "docx_download",
+            "scope": "account",
+            "untilPeriodEnd": true
+          },
+          {
+            "feature": "premium_templates",
+            "scope": "account",
+            "untilPeriodEnd": true
+          },
+          {
+            "feature": "tailoring",
+            "scope": "account",
+            "untilPeriodEnd": true
+          },
+          {
+            "feature": "cover_letter",
+            "scope": "account",
+            "untilPeriodEnd": true
+          }
+        ]
+      },
+      "razorpay_plan_id": null,
+      "allow_fixed_term_pass": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000105",
+      "code": "resume_unlock_99",
+      "name": "Resume Unlock (PRD option)",
+      "kind": "one_time",
+      "price_paise": 9900,
+      "currency": "INR",
+      "billing_interval": null,
+      "interval_count": 1,
+      "duration_days": 30,
+      "sort_order": 5,
+      "highlight": false,
+      "active": false,
+      "description": "PRD Section 25 alternative one-time offer for one resume.",
+      "features": [
+        "1 resume premium PDF and DOCX unlock",
+        "Premium templates on that resume",
+        "20 credits and 2 deep runs"
+      ],
+      "entitlements": {
+        "scope": "resume",
+        "resumeLimit": 1,
+        "templates": "all",
+        "formats": [
+          "pdf",
+          "docx"
+        ],
+        "coverLetterExport": false,
+        "tailoring": true,
+        "lightCredits": 20,
+        "deepCredits": 2,
+        "creditReset": "none",
+        "grants": [
+          {
+            "feature": "premium_pdf",
+            "scope": "resume",
+            "lifetime": true
+          },
+          {
+            "feature": "docx_download",
+            "scope": "resume",
+            "lifetime": true
+          },
+          {
+            "feature": "premium_templates",
+            "scope": "resume",
+            "lifetime": true
+          },
+          {
+            "feature": "tailoring",
+            "scope": "account",
+            "lifetime": false,
+            "days": 30
+          }
+        ]
+      },
+      "razorpay_plan_id": null,
+      "allow_fixed_term_pass": true
+    },
+    {
+      "id": "00000000-0000-4000-8000-000000000106",
+      "code": "job_ready_199",
+      "name": "Job-Ready Pack (PRD option)",
+      "kind": "one_time",
+      "price_paise": 19900,
+      "currency": "INR",
+      "billing_interval": null,
+      "interval_count": 1,
+      "duration_days": 30,
+      "sort_order": 6,
+      "highlight": false,
+      "active": false,
+      "description": "PRD Section 25 Job-Ready Pack alternative (inactive by default in favour of the prompt's ₹149 offer).",
+      "features": [
+        "1 resume premium unlock plus cover letters",
+        "40 credits and 5 deep runs"
+      ],
+      "entitlements": {
+        "scope": "resume",
+        "resumeLimit": 1,
+        "templates": "all",
+        "formats": [
+          "pdf",
+          "docx"
+        ],
+        "coverLetterExport": true,
+        "tailoring": true,
+        "lightCredits": 40,
+        "deepCredits": 5,
+        "creditReset": "none",
+        "grants": [
+          {
+            "feature": "premium_pdf",
+            "scope": "resume",
+            "lifetime": true
+          },
+          {
+            "feature": "docx_download",
+            "scope": "resume",
+            "lifetime": true
+          },
+          {
+            "feature": "premium_templates",
+            "scope": "resume",
+            "lifetime": true
+          },
+          {
+            "feature": "tailoring",
+            "scope": "account",
+            "lifetime": false,
+            "days": 30
+          },
+          {
+            "feature": "cover_letter",
+            "scope": "account",
+            "lifetime": false,
+            "days": 30
+          }
+        ]
+      },
+      "razorpay_plan_id": null,
+      "allow_fixed_term_pass": true
+    }
+  ]
+}

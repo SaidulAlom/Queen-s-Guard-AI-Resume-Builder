@@ -1,0 +1,51 @@
+@import "tailwindcss" source(none);
+@source "../app/**/*.{ts,tsx}";
+@source "../components/**/*.{ts,tsx}";
+@source "../features/**/*.{ts,tsx}";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --brand-primary: #1D4ED8;
+  --brand-emerald: #15803D;
+  --brand-ink: #0F172A;
+  --brand-surface: #F8FAFC;
+  --brand-warning: #B45309;
+  --brand-danger: #B91C1C;
+  color-scheme: light;
+}
+
+.dark {
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background-color: var(--brand-surface);
+  color: #0F172A;
+  font-family: var(--font-inter), system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+.dark body {
+  background-color: #0B1120;
+  color: #F8FAFC;
+}
+
+.serif-display {
+  font-family: var(--font-serif-display), Georgia, "Times New Roman", serif;
+}
+
+/* Keep resume paper always white with dark text in both themes and on screen/PDF */
+.resume-sheet, .resume-sheet * {
+  color-scheme: light !important;
+}
+
+@media print {
+  body { background: #fff !important; color: #0F172A !important; }
+  .no-print { display: none !important; }
+}
