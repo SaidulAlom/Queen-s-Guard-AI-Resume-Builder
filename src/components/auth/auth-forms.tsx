@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Alert } from '@/components/ui/alert';
-import { getBrowserSupabase } from '@/lib/supabase/browser';
+import { getBrowserSupabase, getBrowserSupabaseUrl } from '@/lib/supabase/browser';
 
 type TurnstileGlobal = {
   render: (el: HTMLElement, opts: { sitekey: string; callback: (token: string) => void; 'expired-callback'?: () => void; 'error-callback'?: () => void }) => string;
@@ -122,29 +122,158 @@ export function GuestButton({ nextPath = '/app', label = 'Continue as guest — 
   );
 }
 
-function GoogleButton({ nextPath }: { nextPath: string }) {
+function GoogleButton({
+  nextPath,
+  isSignup = false,
+  ageConfirmed = true,
+}: {
+  nextPath: string;
+  isSignup?: boolean;
+  ageConfirmed?: boolean;
+}) {
   const [busy, setBusy] = useState(false);
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      size="lg"
-      className="w-full"
-      disabled={busy}
-      onClick={async () => {
-        setBusy(true);
-        const sb = getBrowserSupabase();
-        const { error } = await sb.auth.signInWithOAuth({
-          provider: 'google',
-          options: {
-            redirectTo: `${window.location.origin}/auth/callback?next=${encodeURIComponent(nextPath)}`,
-          },
+  const [error, setError] = useState<string | null>(null);
+
+  async function startGoogle() {
+    setError(null);
+    if (isSignup && !ageConfirmed) {
+      setError('Please tick the 18+ age and Terms confirmation box on this form before continuing with Google.');
+      return;
+    }
+    setBusy(true);
+    try {
+      // Check provider enablement first so users never land on GoTrue's raw JSON 400 error page.
+      try {
+        const settingsRes = await fetch(`${getBrowserSupabaseUrl()}/auth/v1/settings`, {
+          headers: { apikey: process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '' },
+          credentials: 'include',
         });
-        if (error) setBusy(false);
-      }}
-    >
-      Continue with Google
-    </Button>
+        if (settingsRes.ok) {
+          const settingsJson = (await settingsRes.json()) as { external?: { google?: boolean } };
+          if (settingsJson.external && settingsJson.external.google === false) {
+            setError('Google sign-in is not switched on yet on this server — it needs a Google Cloud OAuth Client ID and Secret added to Supabase Auth first. You can use email & password below right now (or continue as a guest), and Google will work as soon as the provider credentials are added.');
+            setBusy(false);
+            return;
+          }
+        }
+      } catch {
+        // If settings probe is unreachable, fall through to normal signInWithOAuth handling below.
+      }
+
+      const sb = getBrowserSupabase();
+      const flow = isSignup ? 'signup' : 'login';
+      const redirectTo = `${window.location.origin}/auth/callback?flow=${flow}&next=${encodeURIComponent(nextPath)}`;
+      const { data, error: oauthError } = await sb.auth.signInWithOAuth({
+        provider: 'google',
+        options: {
+          redirectTo,
+          scopes: 'openid email profile',
+          queryParams: { prompt: 'select_account' },
+          skipBrowserRedirect: true,
+        },
+      });
+      if (oauthError) {
+        const raw = oauthError.message || '';
+        const providerOff = /not enabled|unsupported provider|provider .* could not be found/i.test(raw);
+        setError(
+          providerOff
+            ? 'Google sign-in is not enabled yet on this Supabase Auth project. You can sign in with email below — admin must enable the Google provider with Google Cloud Client ID and Secret.'
+            : `Could not start Google sign-in: ${raw}`,
+        );
+        setBusy(false);
+        return;
+      }
+      if (!data?.url) {
+        setError('Google sign-in could not return a redirect link right now. Please use email sign-in below.');
+        setBusy(false);
+        return;
+      }
+      // With skipBrowserRedirect: true, PKCE code verifier is already saved by supabase-js; navigate exactly once.
+      window.location.assign(data.url);
+    } catch {
+      setError('Could not reach Google sign-in right now. Please check your connection or sign in with email below.');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-2">
+      <Button type="button" variant="outline" size="lg" className="w-full" disabled={busy} onClick={startGoogle}>
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : (
+          <svg aria-hidden="true" viewBox="0 0 24 24" className="h-4 w-4 shrink-0" focusable="false">
+            <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z" />
+            <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z" />
+            <path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z" />
+            <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z" />
+          </svg>
+        )}
+        {busy ? 'Redirecting to Google…' : 'Continue with Google'}
+      </Button>
+      {error ? <Alert variant="danger">{error}</Alert> : null}
+    </div>
+  );
+}
+
+export function CompleteProfileForm({ nextPath = '/app' }: { nextPath?: string }) {
+  const router = useRouter();
+  const [ageOk, setAgeOk] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function confirm(event: React.FormEvent) {
+    event.preventDefault();
+    setError(null);
+    if (!ageOk) {
+      setError('Please confirm you are 18 or older to continue.');
+      return;
+    }
+    setBusy(true);
+    try {
+      const [profileRes, consentRes] = await Promise.all([
+        fetch('/api/profile', {
+          method: 'PATCH',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ age_confirmed: true }),
+        }),
+        fetch('/api/consents', {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ action: 'grant', purpose: 'terms_acceptance', metadata: { source: 'complete_profile_form' } }),
+        }),
+      ]);
+      if (!profileRes.ok || !consentRes.ok) {
+        setError('Could not save your confirmation right now. Please try again.');
+        setBusy(false);
+        return;
+      }
+      router.push(nextPath);
+      router.refresh();
+    } catch {
+      setError('Network error while saving your confirmation. Please try again.');
+      setBusy(false);
+    }
+  }
+
+  return (
+    <form onSubmit={confirm} className="space-y-4" noValidate>
+      {error ? <Alert variant="danger">{error}</Alert> : null}
+      <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 text-sm leading-relaxed dark:border-slate-700">
+        <input
+          type="checkbox"
+          checked={ageOk}
+          onChange={(e) => setAgeOk(e.target.checked)}
+          className="mt-0.5 h-4 w-4 accent-blue-700"
+          required
+        />
+        <span>
+          I confirm I am <strong>18 or older</strong> and accept the <Link href="/terms" className="text-[#1D4ED8] underline">Terms</Link> and <Link href="/privacy" className="text-[#1D4ED8] underline">Privacy Notice</Link>.
+        </span>
+      </label>
+      <Button type="submit" size="lg" className="w-full" disabled={busy}>
+        {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : null}
+        {busy ? 'Saving…' : 'Continue to QueensGuard'}
+      </Button>
+    </form>
   );
 }
 
@@ -268,7 +397,7 @@ export function SignupForm({ nextPath = '/app', googleEnabled = false }: { nextP
 
   return (
     <div className="space-y-5">
-      {googleEnabled ? <GoogleButton nextPath={nextPath} /> : null}
+      {googleEnabled ? <GoogleButton nextPath={nextPath} isSignup ageConfirmed={ageOk} /> : null}
       <form onSubmit={onSubmit} className="space-y-4" noValidate>
         {error ? <Alert variant="danger">{error}</Alert> : null}
         <div>
@@ -285,7 +414,7 @@ export function SignupForm({ nextPath = '/app', googleEnabled = false }: { nextP
           <p id="password-hint" className="mt-1 text-xs text-slate-500">At least 8 characters.</p>
         </div>
         <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 text-xs leading-relaxed dark:border-slate-700">
-          <input type="checkbox" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} className="mt-0.5 h-4 w-4 accent-blue-700" required />
+          <input id="signup-age-confirm" type="checkbox" checked={ageOk} onChange={(e) => setAgeOk(e.target.checked)} className="mt-0.5 h-4 w-4 accent-blue-700" required />
           <span>
             I confirm I am <strong>18 or older</strong> and accept the <Link href="/terms" className="text-[#1D4ED8] underline">Terms</Link> and <Link href="/privacy" className="text-[#1D4ED8] underline">Privacy Notice</Link>.
           </span>

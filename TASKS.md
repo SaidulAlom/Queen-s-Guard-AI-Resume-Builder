@@ -100,7 +100,7 @@ Plan reference: `IMPLEMENTATION_PLAN.md`. Detailed command and coverage numbers:
 
 - [~] Razorpay test/live keys, merchant KYC, UPI payment collection, AutoPay `plan_id` creation, dashboard webhooks (need Razorpay merchant account approval)
 - [ ] One **real** payment, invoice, refund and cancellation on live payment rails (PRD §35 item 3)
-- [ ] Google Cloud OAuth consent screen published + Google provider configured in production Supabase Auth + `GOOGLE_OAUTH_ENABLED=true` and OAuth round-trip tested
+- [ ] Google Cloud OAuth consent screen configured + Google provider credentials added (steps: `docs/GOOGLE_SIGNIN_SETUP.md`) → Google OAuth round-trip tested (button UI, G icon, 18+ check on `/signup`, `/complete-profile` consent step for `/login` newcomers, error alerts, PKCE `/auth/callback` cookies and local GoTrue `start-local-preview.sh` Google env support implemented; `GOOGLE_OAUTH_ENABLED=true` on local preview; needs real Google Client ID/Secret to complete round-trip — hosted project creation hit `SaidulAlom` 2-free-project limit without touching Mind Hunt/pharmacy projects)
 - [ ] Resend domain verified and SPF, DKIM, DMARC DNS records published; live test email delivered to inbox
 - [ ] Gemini / OpenAI / Anthropic paid-tier API keys set and live task/cost/latency/fact-validator runs tested (`getAiCapability().enabled === true`)
 - [ ] Cloudflare Turnstile keys configured and enforced in production before turning on unauthenticated guest AI spend (`NEXT_PUBLIC_TURNSTILE_SITE_KEY`, `TURNSTILE_SECRET_KEY`)

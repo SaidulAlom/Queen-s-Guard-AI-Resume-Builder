@@ -66,6 +66,9 @@ eval "$(node --input-type=module -e '
   console.log("DB_HOST=" + JSON.stringify(c.host));
   console.log("DB_PORT=" + JSON.stringify(String(c.port)));
   console.log("GW_URL=" + JSON.stringify(process.env.LOCAL_SUPABASE_GATEWAY_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || "http://127.0.0.1:54321"));
+  console.log("LOCAL_G_OAUTH_ID=" + JSON.stringify(process.env.GOOGLE_OAUTH_CLIENT_ID || ""));
+  console.log("LOCAL_G_OAUTH_SECRET=" + JSON.stringify(process.env.GOOGLE_OAUTH_CLIENT_SECRET || ""));
+  console.log("LOCAL_G_REDIRECT_OVERRIDE=" + JSON.stringify(process.env.GOOGLE_OAUTH_LOCAL_REDIRECT_URI || ""));
 ')"
 
 PG_PORT="${PG_LOCAL_PORT:-$DB_PORT}"
@@ -102,7 +105,28 @@ elif [ -x "${GOTRUE_BIN:-/tmp/qg-bin/auth}" ]; then
   echo "[stack] Starting local GoTrue on :9999..."
   JWT_DEFAULT="super-secret-jwt-token-with-at-least-32-characters-long"
   GOTRUE_LOCAL_JWT="${GOTRUE_JWT_SECRET_LOCAL:-$JWT_DEFAULT}"
+  # Optional Google OAuth on local GoTrue (only enabled when Client ID AND Secret are set in .env.local / shell env).
+  GOTRUE_GOOGLE_ARGS=()
+  GOTRUE_ALLOW_LIST_ARGS=()
+  if [ -n "${LOCAL_G_OAUTH_ID:-}" ] && [ -n "${LOCAL_G_OAUTH_SECRET:-}" ]; then
+    DEFAULT_CB_ORIGIN="http://localhost:${APP_PORT}"
+    if [ -n "${E2B_SANDBOX_ID:-}" ]; then DEFAULT_CB_ORIGIN="https://3000-${E2B_SANDBOX_ID}.e2b.app"; fi
+    LOCAL_G_REDIRECT_URI="${LOCAL_G_REDIRECT_OVERRIDE:-${DEFAULT_CB_ORIGIN}/supabase/auth/v1/callback}"
+    GOTRUE_GOOGLE_ARGS=(
+      "GOTRUE_EXTERNAL_GOOGLE_ENABLED=true"
+      "GOTRUE_EXTERNAL_GOOGLE_CLIENT_ID=${LOCAL_G_OAUTH_ID}"
+      "GOTRUE_EXTERNAL_GOOGLE_SECRET=${LOCAL_G_OAUTH_SECRET}"
+      "GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI=${LOCAL_G_REDIRECT_URI}"
+    )
+    ALLOW_LIST="http://localhost:${APP_PORT}/**,http://127.0.0.1:${APP_PORT}/**,https://3000-${E2B_SANDBOX_ID:-preview}.e2b.app/**"
+    GOTRUE_ALLOW_LIST_ARGS=("SITE_URL=http://localhost:${APP_PORT}" "GOTRUE_SITE_URL=http://localhost:${APP_PORT}" "URI_ALLOW_LIST=$ALLOW_LIST" "GOTRUE_URI_ALLOW_LIST=$ALLOW_LIST")
+    echo "[stack] Starting local GoTrue with Google OAuth enabled (callback: $LOCAL_G_REDIRECT_URI)..."
+  else
+    echo "[stack] Starting local GoTrue (Google OAuth disabled — set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET in .env.local to enable)..."
+  fi
   nohup env \
+    "${GOTRUE_GOOGLE_ARGS[@]}" \
+    "${GOTRUE_ALLOW_LIST_ARGS[@]}" \
     DATABASE_URL="${AUTH_DATABASE_URL:-postgres://supabase_auth_admin:LocalAuthAdmin123!@127.0.0.1:${PG_PORT}/postgres?sslmode=disable&search_path=auth}" \
     GOTRUE_DB_DRIVER=postgres \
     GOTRUE_DB_NAMESPACE=auth \

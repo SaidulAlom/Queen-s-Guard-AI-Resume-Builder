@@ -33,6 +33,16 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
           Confirmation and sign-in links last 1 hour and work once. Try signing in below, or request a new link.
         </Alert>
       ) : null}
+      {sp.auth === 'google_cancelled' ? (
+        <Alert variant="info" className="mb-4">
+          Google sign-in was cancelled. You can try Google again or sign in with your email below.
+        </Alert>
+      ) : null}
+      {sp.auth === 'google_error' ? (
+        <Alert variant="danger" title="Google sign-in didn't complete" className="mb-4">
+          Please try Continue with Google once more, or sign in with your email and password below. If Google provider isn't enabled yet, email/password always works.
+        </Alert>
+      ) : null}
       <LoginForm nextPath={nextPath} googleEnabled={process.env.GOOGLE_OAUTH_ENABLED === 'true'} />
     </AuthShell>
   );
