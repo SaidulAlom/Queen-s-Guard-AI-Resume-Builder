@@ -74,7 +74,7 @@ export function decideResumeExport(input: {
       return {
         allowed: false,
         code: 'DOCX_LOCKED',
-        reason: 'Editable DOCX downloads need the ₹149 one-time unlock for this resume or an active Pro plan.',
+        reason: 'Editable DOCX downloads are included with the paid resume unlock or an active Pro plan. You can still download a free PDF.',
       };
     }
   }
@@ -82,7 +82,7 @@ export function decideResumeExport(input: {
     return {
       allowed: false,
       code: 'PRO_TEMPLATE_REQUIRED',
-      reason: 'Pro templates are included with the one-time unlock for this resume or an active Pro plan.',
+      reason: 'Pro templates are included with the paid resume unlock or an active Pro plan, or you can export a free basic PDF.',
     };
   }
   const isFreeBasicPdf = input.format === 'pdf' && input.templateTier === 'free';
@@ -90,7 +90,7 @@ export function decideResumeExport(input: {
     return {
       allowed: false,
       code: 'PRO_PDF_REQUIRED',
-      reason: 'This export uses premium layout styling. Unlock this resume once for ₹149 (never renews) or pick a Free template.',
+      reason: 'This template uses Pro layout styling. Unlock Pro templates for this resume, use an active Pro plan, or export with a free basic layout.',
     };
   }
   return { allowed: true, paidStyle: !isFreeBasicPdf };

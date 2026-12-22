@@ -23,18 +23,18 @@ export async function SiteHeader() {
           <Link href="/resume-examples" className="hover:text-[#1D4ED8]">Examples</Link>
           <Link href="/free-ats-checker" className="hover:text-[#1D4ED8]">Free ATS check</Link>
           <Link href="/pricing" className="hover:text-[#1D4ED8]">Pricing</Link>
-          <Link href="/guides/fresher-resume-india" className="hover:text-[#1D4ED8]">Guides</Link>
+          <Link href="/guides" className="hover:text-[#1D4ED8]">Guides</Link>
         </nav>
         <div className="hidden items-center gap-2 lg:flex">
           <ThemeToggle />
           {user ? (
-            <Button asChild size="sm" className="min-h-10">
+            <Button asChild size="sm" className="min-h-11">
               <Link href="/app">My resumes</Link>
             </Button>
           ) : (
             <>
               <Link href="/login" className="inline-flex h-10 items-center px-3 text-sm font-medium text-slate-700 hover:text-[#1D4ED8] dark:text-slate-200">Sign in</Link>
-              <Button asChild size="sm" className="min-h-10"><Link href="/app">Create free</Link></Button>
+              <Button asChild size="sm" className="min-h-11"><Link href="/app/new">Create free</Link></Button>
             </>
           )}
         </div>

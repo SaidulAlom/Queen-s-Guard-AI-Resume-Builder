@@ -7,7 +7,7 @@ export const dynamic = 'force-dynamic';
 
 const profilePatchSchema = z.object({
   name: z.string().max(100).optional(),
-  locale: z.enum(['en-IN', 'en', 'hi', 'as', 'bn']).optional(),
+  locale: z.enum(['en-IN', 'en']).optional(),
   country: z.string().length(2).optional(),
   marketing_opt_in: z.boolean().optional(),
   ai_provider_preference: z.enum(['gemini', 'openai', 'anthropic']).optional(),

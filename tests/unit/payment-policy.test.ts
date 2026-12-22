@@ -60,9 +60,9 @@ describe('payment policy & HMAC verification', () => {
     expect(decideRefundEligibility({ paymentStatus: 'captured', amountPaise: 14900, capturedAt: '2026-12-20T00:00:00Z', orderDownloadedAt: null, reasonType: 'nothing_downloaded', now }).outcome).toBe('auto_approve');
     expect(decideRefundEligibility({ paymentStatus: 'captured', amountPaise: 14900, capturedAt: '2026-12-20T00:00:00Z', orderDownloadedAt: '2026-12-20T02:00:00Z', reasonType: 'nothing_downloaded', now }).outcome).toBe('not_refundable');
     expect(decideRefundEligibility({ paymentStatus: 'captured', amountPaise: 14900, capturedAt: '2026-12-01T00:00:00Z', orderDownloadedAt: null, reasonType: 'nothing_downloaded', now }).reasonCode).toBe('OUTSIDE_7_DAY_WINDOW');
-    expect(decideRefundEligibility({ paymentStatus: 'captured', amountPaise: 14900, capturedAt: '2026-12-20T00:00:00Z', orderDownloadedAt: null, reasonType: 'duplicate', now }).outcome).toBe('auto_approve');
+    expect(decideRefundEligibility({ paymentStatus: 'captured', amountPaise: 14900, capturedAt: '2026-12-20T00:00:00Z', orderDownloadedAt: null, reasonType: 'duplicate', isDuplicateCharge: true, now }).outcome).toBe('auto_approve');
     expect(decideRefundEligibility({ paymentStatus: 'captured', amountPaise: 14900, capturedAt: '2026-01-01T00:00:00Z', orderDownloadedAt: '2026-01-02T00:00:00Z', reasonType: 'technical_failure', now }).outcome).toBe('manual_review');
     expect(decideRefundEligibility({ paymentStatus: 'refunded', amountPaise: 14900, capturedAt: '2026-12-20T00:00:00Z', reasonType: 'nothing_downloaded', now }).reasonCode).toBe('PAYMENT_NOT_CAPTURED');
-    expect(decideRefundEligibility({ paymentStatus: 'captured', amountPaise: 14900, alreadyRefundedPaise: 14900, capturedAt: '2026-12-20T00:00:00Z', reasonType: 'duplicate', now }).reasonCode).toBe('ALREADY_REFUNDED');
+    expect(decideRefundEligibility({ paymentStatus: 'captured', amountPaise: 14900, alreadyRefundedPaise: 14900, capturedAt: '2026-12-20T00:00:00Z', reasonType: 'duplicate', isDuplicateCharge: true, now }).reasonCode).toBe('ALREADY_REFUNDED');
   });
 });

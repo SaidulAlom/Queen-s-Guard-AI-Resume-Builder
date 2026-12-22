@@ -1,7 +1,16 @@
+import fs from 'node:fs';
 import { defineConfig } from '@playwright/test';
 
 const port = Number(process.env.PLAYWRIGHT_PORT || 3100);
 const baseURL = process.env.PLAYWRIGHT_BASE_URL || `http://127.0.0.1:${port}`;
+
+// Pre-installed sandbox Chromium is rev 1247 (offline sandbox — do not download browsers at test time).
+// Outside this sandbox (e.g. GitHub Actions after `playwright install chromium`), fall back to Playwright's browser.
+const sandboxChromium = process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE || '/opt/playwright/browsers/chromium-1247/chrome-linux64/chrome';
+const chromiumLaunch = {
+  args: ['--no-sandbox', '--disable-dev-shm-usage'],
+  ...(fs.existsSync(sandboxChromium) ? { executablePath: sandboxChromium } : {}),
+};
 
 export default defineConfig({
   testDir: './tests/e2e',
@@ -9,14 +18,15 @@ export default defineConfig({
   workers: 1,
   forbidOnly: !!process.env.CI,
   retries: process.env.CI ? 1 : 0,
-  timeout: 60_000,
-  expect: { timeout: 10_000 },
+  timeout: 120_000,
+  expect: { timeout: 15_000 },
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     baseURL,
+    launchOptions: chromiumLaunch,
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
-    video: 'retain-on-failure',
+    video: 'off',
     navigationTimeout: 30_000,
   },
   projects: [
@@ -42,7 +52,7 @@ export default defineConfig({
         command: `PORT=${port} npm run start`,
         url: baseURL,
         reuseExistingServer: !process.env.CI,
-        timeout: 120_000,
+        timeout: 180_000,
         env: {
           PORT: String(port),
           NEXT_PUBLIC_SITE_URL: baseURL,

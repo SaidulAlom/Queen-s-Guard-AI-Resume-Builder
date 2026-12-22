@@ -48,6 +48,7 @@ export async function POST(request: Request) {
           : body.action === 'grant'
             ? ['gemini']
             : [null]; // withdraw with no provider withdraws all AI consents
+      let lastConsentId: string | null = null;
       if (body.action === 'grant' && (providers.length === 0 || providers.includes(null))) {
         return NextResponse.json({ error: { code: 'PROVIDER_REQUIRED', message: 'Choose at least one AI provider to consent to.', requestId } }, { status: 422 });
       }
@@ -60,18 +61,19 @@ export async function POST(request: Request) {
           } else {
             // Close previous active grant for this (purpose, provider) before inserting new one (unique partial index).
             await admin.from('consents').update({ withdrawn_at: new Date().toISOString(), updated_at: new Date().toISOString() }).eq('user_id', user.id).eq('purpose', 'ai_processing').eq('provider', p as string).is('withdrawn_at', null);
-            const { error: insErr } = await admin.from('consents').insert({
+            const { data: inserted, error: insErr } = await admin.from('consents').insert({
               user_id: user.id,
               purpose: body.purpose,
               provider: p as string,
               policy_version: POLICY_VERSION,
               metadata: body.metadata ?? {},
-            });
+            }).select('id').single();
             if (insErr) throw insErr;
+            if (inserted?.id) lastConsentId = inserted.id as string;
           }
         }
       }
-      return jsonOk({ ok: true });
+      return jsonOk({ ok: true, consentId: lastConsentId });
     }
 
     // Non-provider purposes store provider = NULL.
@@ -83,17 +85,18 @@ export async function POST(request: Request) {
       .is('withdrawn_at', null);
 
     if (body.action === 'grant') {
-      const { error } = await admin.from('consents').insert({
+      const { data: insRow, error } = await admin.from('consents').insert({
         user_id: user.id,
         purpose: body.purpose,
         provider: null,
         policy_version: POLICY_VERSION,
         metadata: body.metadata ?? {},
-      });
+      }).select('id').single();
       if (error) throw error;
       if (body.purpose === 'marketing') {
         await admin.from('profiles').update({ marketing_opt_in: true }).eq('user_id', user.id);
       }
+      return jsonOk({ ok: true, consentId: insRow?.id ?? null });
     } else if (body.purpose === 'marketing') {
       await admin.from('profiles').update({ marketing_opt_in: false }).eq('user_id', user.id);
     }

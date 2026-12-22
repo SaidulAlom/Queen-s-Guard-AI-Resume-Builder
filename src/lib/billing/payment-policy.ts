@@ -167,6 +167,8 @@ export function decideRefundEligibility(input: {
   capturedAt: string | Date | null;
   orderDownloadedAt?: string | Date | null;
   reasonType: RefundReasonType;
+  /** True only when the server verified this payment is an extra captured charge on an already-paid order. */
+  isDuplicateCharge?: boolean;
   now?: Date;
 }): RefundDecision {
   const now = input.now ?? new Date();
@@ -187,11 +189,19 @@ export function decideRefundEligibility(input: {
     return { outcome: 'not_refundable', refundablePaise: 0, reasonCode: 'ALREADY_REFUNDED', explanation: 'The full amount has already been refunded.' };
   }
   if (input.reasonType === 'duplicate') {
+    if (input.isDuplicateCharge !== true) {
+      return {
+        outcome: 'not_refundable',
+        refundablePaise: 0,
+        reasonCode: 'NOT_A_DUPLICATE_CHARGE',
+        explanation: 'Duplicate auto-refunds apply only to an extra captured charge on an order that was already paid. For your original purchase, choose 7-day undownloaded or Technical problem.',
+      };
+    }
     return {
       outcome: 'auto_approve',
       refundablePaise: remaining,
       reasonCode: 'DUPLICATE_AUTO',
-      explanation: 'Duplicate charges are refunded automatically in full, regardless of downloads.',
+      explanation: 'This extra duplicate charge is refunded automatically in full, regardless of downloads, while your original order unlock stays active.',
     };
   }
   if (input.reasonType === 'technical_failure') {

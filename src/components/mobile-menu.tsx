@@ -14,7 +14,7 @@ export function MobileMenu({ signedIn }: { signedIn: boolean }) {
     { href: '/free-ats-checker', label: 'Free ATS checker' },
     { href: '/free-cover-letter-generator', label: 'Free cover letter' },
     { href: '/pricing', label: 'Pricing' },
-    { href: '/guides/fresher-resume-india', label: 'Guides' },
+    { href: '/guides', label: 'Guides' },
     { href: '/faq', label: 'FAQ' },
     { href: '/contact', label: 'Contact' },
   ];

@@ -32,7 +32,15 @@ export async function getCurrentUser(): Promise<AppUser | null> {
     const sb = await createServerSupabaseClient();
     const { data, error } = await sb.auth.getUser();
     if (error || !data.user) return null;
-    return toAppUser(data.user);
+    const appUser = toAppUser(data.user);
+    // GoTrue /user JSON does not include `aal`; decode it from the session JWT (local cookie decode, no extra network call).
+    try {
+      const { data: aalData } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+      if (aalData?.currentLevel) appUser.aal = aalData.currentLevel;
+    } catch {
+      // Default aal1 from toAppUser stands when no session JWT is readable.
+    }
+    return appUser;
   } catch {
     return null;
   }

@@ -175,7 +175,7 @@ export function ResumePreview({
     return (
       <header style={{ marginBottom: 12 * design.density, borderBottom: `2px solid ${design.accentColor}`, paddingBottom: 8 * design.density, fontFamily: family }}>
         <div style={{ fontSize: Math.max(20, design.fontSize * 2.15), fontWeight: 700, color: '#0F172A', letterSpacing: '-0.015em', lineHeight: 1.15 }}>
-          {name || <span style={{ color: '#94A3B8' }}>Your Name</span>}
+          {name || <span style={{ color: '#64748B' }}>Your Name</span>}
         </div>
         {headline ? (
           <div style={{ fontSize: design.fontSize * 1.12, color: design.accentColor, fontWeight: 600, marginTop: 4 }}>{headline}</div>
@@ -232,7 +232,7 @@ export function ResumePreview({
               {mainNodes.length ? (
                 <NodesView nodes={mainNodes} accent={design.accentColor} fontSize={design.fontSize} lineHeight={design.lineHeight} density={design.density} fontFamily={design.fontFamily} />
               ) : page.pageNumber === 1 ? (
-                <p style={{ fontSize: design.fontSize, color: '#94A3B8', fontFamily: family }}>Add your experience, projects, or education to see your resume take shape.</p>
+                <p style={{ fontSize: design.fontSize, color: '#64748B', fontFamily: family }}>Add your experience, projects, or education to see your resume take shape.</p>
               ) : null}
             </main>
           </div>
@@ -266,7 +266,7 @@ export function ResumePreview({
   }
 
   return (
-    <div className={cn('flex flex-col items-center gap-6 overflow-x-auto py-4', className)}>
+    <div role="region" aria-label="Resume layout preview (scrollable)" tabIndex={0} className={cn('flex flex-col items-center gap-6 overflow-x-auto py-4', className)}>
       {sheets.map((sheet, i) => (
         <div key={i} style={{ width: dims.widthPx * zoom, flexShrink: 0 }}>
           <div style={{ transform: `scale(${zoom})`, transformOrigin: 'top left', width: dims.widthPx }}>{sheet}</div>

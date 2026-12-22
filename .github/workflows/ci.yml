@@ -1,0 +1,87 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Lint, types, unit coverage, SQL RLS & exports, production build
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    # Plain PostgreSQL 17 is sufficient for unit + SQL tests: scripts/lib/test-db.mjs
+    # creates isolated throwaway databases and applies supabase/tests/prelude-plain-pg.sql
+    # (roles anon/authenticated/service_role, auth/storage schemas) automatically.
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
+
+    env:
+      CI: 'true'
+      NEXT_TELEMETRY_DISABLED: '1'
+      NODE_OPTIONS: --max-old-space-size=3072
+      APP_RUNTIME_ENV: test
+      NEXT_PUBLIC_SITE_URL: http://127.0.0.1:3000
+      # Build-only placeholder values — never real secrets, and no paid/live vendor calls are made.
+      # Pages read plan/template data through helpers with DB-unreachable fallbacks.
+      NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:54321
+      NEXT_PUBLIC_SUPABASE_ANON_KEY: ci-placeholder-anon-key-not-a-real-jwt-000000
+      SUPABASE_SERVICE_ROLE_KEY: ci-placeholder-service-key-not-a-real-jwt-000000
+      SUPABASE_STORAGE_MODE: local-private
+      LOCAL_STORAGE_SIGNING_SECRET: ci-only-local-storage-signing-secret-0123456789abcdef
+      GOOGLE_OAUTH_ENABLED: 'false'
+      TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/postgres
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+
+      - name: Install dependencies (respects .npmrc legacy-peer-deps=true)
+        run: npm ci
+
+      - name: Lint (zero warnings)
+        run: npm run lint
+
+      - name: Typecheck (strict TypeScript)
+        run: npm run typecheck
+
+      - name: Unit tests + coverage gate
+        run: npm run test:coverage
+
+      - name: RLS & database privilege tests (25 checks, isolated temp DBs)
+        run: npm run test:rls
+
+      - name: Export, billing & retention SQL scenarios (9 scenarios, isolated temp DBs)
+        run: npm run test:exports
+
+      - name: Production build
+        run: npm run build
+
+# Full browser E2E (`npm run test:e2e`) exercises real Supabase Auth (GoTrue) sessions, anonymous guest
+# upgrades, TOTP MFA and private Storage — capabilities a bare postgres:17 container does not provide.
+# Run it against a Supabase-connected production preview; exact commands and the verified matrix
+# are documented in docs/TESTING.md.

@@ -34,7 +34,7 @@ function sanitizeSegments(bucket: string, objectPath: string): string[] {
 
 function localRoot(): string {
   const env = getServerEnv();
-  return path.resolve(process.cwd(), env.localPrivateDir);
+  return path.resolve(/*turbopackIgnore: true*/ process.cwd(), env.localPrivateDir);
 }
 
 function signPayload(payloadB64: string, secret: string): string {
@@ -67,7 +67,7 @@ export function verifyLocalStorageToken(token: string): { bucket: StorageBucket;
 function localPathFor(bucket: StorageBucket, objectPath: string): string {
   const parts = sanitizeSegments(bucket, objectPath);
   const root = localRoot();
-  const full = path.resolve(root, bucket, ...parts);
+  const full = path.resolve(/*turbopackIgnore: true*/ root, bucket, ...parts);
   if (!full.startsWith(root + path.sep)) throw new Error('Path escapes storage root.');
   return full;
 }
