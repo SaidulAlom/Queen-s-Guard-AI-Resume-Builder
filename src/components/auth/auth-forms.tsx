@@ -167,7 +167,6 @@ function GoogleButton({
         provider: 'google',
         options: {
           redirectTo,
-          scopes: 'openid email profile',
           queryParams: { prompt: 'select_account' },
           skipBrowserRedirect: true,
         },

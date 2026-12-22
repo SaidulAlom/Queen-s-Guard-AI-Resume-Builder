@@ -118,10 +118,15 @@ elif [ -x "${GOTRUE_BIN:-/tmp/qg-bin/auth}" ]; then
       "GOTRUE_EXTERNAL_GOOGLE_SECRET=${LOCAL_G_OAUTH_SECRET}"
       "GOTRUE_EXTERNAL_GOOGLE_REDIRECT_URI=${LOCAL_G_REDIRECT_URI}"
     )
-    ALLOW_LIST="http://localhost:${APP_PORT}/**,http://127.0.0.1:${APP_PORT}/**,https://3000-${E2B_SANDBOX_ID:-preview}.e2b.app/**"
-    GOTRUE_ALLOW_LIST_ARGS=("SITE_URL=http://localhost:${APP_PORT}" "GOTRUE_SITE_URL=http://localhost:${APP_PORT}" "URI_ALLOW_LIST=$ALLOW_LIST" "GOTRUE_URI_ALLOW_LIST=$ALLOW_LIST")
-    echo "[stack] Starting local GoTrue with Google OAuth enabled (callback: $LOCAL_G_REDIRECT_URI)..."
+    PUBLIC_ORIGIN="http://localhost:${APP_PORT}"
+    if [ -n "${E2B_SANDBOX_ID:-}" ]; then PUBLIC_ORIGIN="https://3000-${E2B_SANDBOX_ID}.e2b.app"; fi
+    ALLOW_LIST="${PUBLIC_ORIGIN}/**,http://localhost:${APP_PORT}/**,http://127.0.0.1:${APP_PORT}/**"
+    GOTRUE_EFFECTIVE_SITE_URL="${GOTRUE_SITE_URL_OVERRIDE:-$PUBLIC_ORIGIN}"
+    # Default SITE_URL must be the public preview origin when running in the sandbox, never localhost on the user's PC.
+    GOTRUE_ALLOW_LIST_ARGS=("URI_ALLOW_LIST=$ALLOW_LIST" "GOTRUE_URI_ALLOW_LIST=$ALLOW_LIST" "GOTRUE_MAILER_EXTERNAL_HOSTS=localhost,127.0.0.1,3000-${E2B_SANDBOX_ID:-localhost}")
+    echo "[stack] Starting local GoTrue with Google OAuth enabled (site_url: $GOTRUE_EFFECTIVE_SITE_URL, callback: $LOCAL_G_REDIRECT_URI)..."
   else
+    GOTRUE_EFFECTIVE_SITE_URL="${GOTRUE_SITE_URL:-http://localhost:${APP_PORT}}"
     echo "[stack] Starting local GoTrue (Google OAuth disabled — set GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET in .env.local to enable)..."
   fi
   nohup env \
@@ -143,7 +148,8 @@ elif [ -x "${GOTRUE_BIN:-/tmp/qg-bin/auth}" ]; then
     PORT=9999 \
     API_PORT=9999 \
     GOTRUE_PORT=9999 \
-    GOTRUE_SITE_URL="${GOTRUE_SITE_URL:-http://localhost:${APP_PORT}}" \
+    GOTRUE_SITE_URL="$GOTRUE_EFFECTIVE_SITE_URL" \
+    SITE_URL="$GOTRUE_EFFECTIVE_SITE_URL" \
     API_EXTERNAL_URL="http://127.0.0.1:9999" \
     JWT_AUD=authenticated \
     JWT_DEFAULT_GROUP_NAME=authenticated \
