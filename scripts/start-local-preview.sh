@@ -140,6 +140,8 @@ elif [ -x "${GOTRUE_BIN:-/tmp/qg-bin/auth}" ]; then
     GOTRUE_MAILER_AUTOCONFIRM=true \
     GOTRUE_MFA_TOTP_ENROLL_ENABLED=true \
     GOTRUE_MFA_TOTP_VERIFY_ENABLED=true \
+    PORT=9999 \
+    API_PORT=9999 \
     GOTRUE_PORT=9999 \
     GOTRUE_SITE_URL="${GOTRUE_SITE_URL:-http://localhost:${APP_PORT}}" \
     API_EXTERNAL_URL="http://127.0.0.1:9999" \

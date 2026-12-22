@@ -1,5 +1,9 @@
 # Google Sign-In Setup Guide
 
+> **CURRENT LIVE STATUS (this sandbox Live Preview on port 3000):** Google OAuth is **enabled on local GoTrue** using the project owner's real Google Web Client credentials stored in gitignored `.env.local`. Verified via Playwright: `/login` and `/signup` **Continue with Google** → local GoTrue `/authorize` → `302` to `accounts.google.com` → Google's live **Sign in with Google** page (no `redirect_uri_mismatch` or `invalid_client` error). `/auth/callback` session cookie placement and the `/complete-profile` 18+ flow were verified end-to-end with temporary users (removed afterwards). The final step — signing in with your Google email & password on `accounts.google.com` — is done by you in your Live Preview browser.
+>
+> **Troubleshooting if Google shows "Access blocked" (`Error 403: access_denied`) after you enter your email:** your OAuth consent screen in Google Cloud is still in **Testing** mode. Open [Google Cloud Console → OAuth consent screen → Audience](https://console.cloud.google.com/auth/audience) → **Test users** → add your Gmail address (or click **Publish app** to allow any Google account). That takes about 30 seconds and needs no app redeploy.
+
 This guide explains exactly how Google OAuth sign-in works in QueensGuard Resume AI and how to turn it on for **(A) a hosted Supabase project** or **(B) the local preview stack in this workspace**.
 
 ## 1. How the flow works in our code
