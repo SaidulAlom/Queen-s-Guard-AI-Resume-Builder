@@ -6,6 +6,7 @@ import { createEmptyResumeContent } from '@/features/resume/schema';
 import { buildFactLedger } from '@/features/resume/facts';
 import { buildFactLockedCoverLetter } from '@/lib/cover-letter-builder';
 import { sha256Hex } from '@/lib/security/crypto';
+import { getServerEnv } from '@/lib/env';
 import { verifyTurnstileToken } from '@/lib/security/turnstile';
 import { isFeatureEnabled } from '@/lib/settings';
 import { wordCount } from '@/lib/utils';
@@ -83,7 +84,7 @@ export async function POST(request: Request) {
     const words = wordCount(built.plainText);
 
     // Consume 1/day quota AFTER validation & build succeed so typos don't burn the daily allowance.
-    const ipHash = sha256Hex(`ip:${ip}:${process.env.RATE_LIMIT_HASH_SALT ?? 'salt'}`);
+    const ipHash = sha256Hex(`ip:${ip}:${getServerEnv().rateLimitHashSalt}`);
     const { data: allowed } = await createAdminSupabaseClient().rpc('check_rate_limit', {
       p_key_hash: `public_cl_1day:${ipHash}`,
       p_limit: 1,

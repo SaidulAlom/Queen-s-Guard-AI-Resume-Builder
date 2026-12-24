@@ -69,10 +69,8 @@ export default async function ResumeExampleDetailPage({ params }: { params: Prom
         <p className="mt-3 max-w-3xl text-sm text-slate-600 dark:text-slate-300">{ex.intro}</p>
 
         <div className="mt-8 grid gap-8 lg:grid-cols-[1fr_360px] lg:items-start">
-          <div className="overflow-x-auto rounded-xl border border-slate-200 bg-slate-100 p-4 dark:border-slate-700 dark:bg-slate-800">
-            <div className="mx-auto w-fit shadow-lg ring-1 ring-slate-200">
-              <ResumePreview content={ex.content} design={design} template={tpl} paper="A4" zoom={0.78} />
-            </div>
+          <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 p-2 sm:p-4 dark:border-slate-700 dark:bg-slate-800">
+            <ResumePreview content={ex.content} design={design} template={tpl} paper="A4" zoom={0.85} />
           </div>
 
           <div className="space-y-5">

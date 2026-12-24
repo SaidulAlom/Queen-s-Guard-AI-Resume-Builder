@@ -40,6 +40,11 @@ export interface ServerEnv {
 
 const str = (key: string, fallback = ''): string => (process.env[key] ?? '').trim() || fallback;
 
+export function isStrictProductionEnv(): boolean {
+  const runtimeEnv = str('APP_RUNTIME_ENV').toLowerCase();
+  return Boolean(process.env.VERCEL) || runtimeEnv === 'production';
+}
+
 export function getPublicEnv(): PublicEnv {
   const siteUrl = str('NEXT_PUBLIC_SITE_URL', 'http://localhost:3000').replace(/\/$/, '');
   return {
@@ -66,16 +71,29 @@ export function getServerEnv(): ServerEnv {
 
   const supabaseUrl = str('NEXT_PUBLIC_SUPABASE_URL');
   const supabaseInternalUrl = str('SUPABASE_INTERNAL_URL', supabaseUrl).replace(/\/$/, '');
+  const strictProd = isStrictProductionEnv();
+
+  const storageMode: ServerEnv['storageMode'] = str('SUPABASE_STORAGE_MODE', 'local-private') === 'supabase' ? 'supabase' : 'local-private';
+  if (strictProd && storageMode !== 'supabase') {
+    throw new Error('SUPABASE_STORAGE_MODE must be set to "supabase" in production/Vercel deployments. "local-private" storage is disallowed.');
+  }
+
+  const rawRateLimitSalt = str('RATE_LIMIT_HASH_SALT');
+  if (strictProd && (!rawRateLimitSalt || rawRateLimitSalt.length < 16 || /replace-with|change-me|local-dev/i.test(rawRateLimitSalt))) {
+    throw new Error('RATE_LIMIT_HASH_SALT must be configured as a random secret (at least 16 characters) in production/Vercel deployments.');
+  }
+
+  const localStorageSigningSecret = strictProd ? str('LOCAL_STORAGE_SIGNING_SECRET') : str('LOCAL_STORAGE_SIGNING_SECRET', 'local-dev-only-storage-secret-change-me');
 
   return {
     supabaseUrl: supabaseUrl.replace(/\/$/, '') || str('SUPABASE_URL').replace(/\/$/, ''),
     supabaseInternalUrl: supabaseInternalUrl || str('SUPABASE_URL').replace(/\/$/, ''),
     supabaseAnonKey: str('NEXT_PUBLIC_SUPABASE_ANON_KEY'),
     supabaseServiceRoleKey: str('SUPABASE_SERVICE_ROLE_KEY'),
-    storageMode: str('SUPABASE_STORAGE_MODE', 'local-private') === 'supabase' ? 'supabase' : 'local-private',
-    localStorageSigningSecret: str('LOCAL_STORAGE_SIGNING_SECRET', 'local-dev-only-storage-secret-change-me'),
+    storageMode,
+    localStorageSigningSecret,
     localPrivateDir: str('LOCAL_PRIVATE_STORAGE_DIR', '.local/private-storage'),
-    rateLimitHashSalt: str('RATE_LIMIT_HASH_SALT', 'local-dev-rate-limit-salt'),
+    rateLimitHashSalt: rawRateLimitSalt || 'local-dev-rate-limit-salt',
     aiProvider: validProvider,
     geminiApiKey: str('GEMINI_API_KEY') || str('GOOGLE_GENERATIVE_AI_API_KEY'),
     openaiApiKey: str('OPENAI_API_KEY'),

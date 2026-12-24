@@ -416,7 +416,7 @@ export async function runAiTask(input: {
   }
 
   // Rate limits: 20/min and 100/day per user AND per IP.
-  const salt = process.env.RATE_LIMIT_HASH_SALT || 'qg-local-rate-salt';
+  const salt = runtimeEnv.rateLimitHashSalt;
   const ipHash = createHash('sha256').update(`${salt}:ip:${ip}`).digest('hex');
   const limitsToCheck: Array<{ key: string; limit: number; win: number }> = [
     { key: `ai_user_min:${user.id}`, limit: 20, win: 60 },

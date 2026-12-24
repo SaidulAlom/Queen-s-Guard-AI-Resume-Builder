@@ -353,7 +353,7 @@ export function PlanPricingCards({
 
       {couponOpen ? (
         <div className="flex flex-wrap items-end gap-3 rounded-lg border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-900/60">
-          <div className="min-w-[220px] flex-1">
+          <div className="min-w-0 w-full flex-1 sm:min-w-[220px]">
             <Label htmlFor="coupon-code-input" className="text-xs">Coupon code (validated on our server — never lowers below minimum payable)</Label>
             <Input id="coupon-code-input" value={couponInput} onChange={(e) => setCouponInput(e.target.value.toUpperCase())} placeholder="Enter code e.g. FRESHER10" maxLength={40} className="mt-1 uppercase" />
           </div>

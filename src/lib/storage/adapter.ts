@@ -43,6 +43,7 @@ function signPayload(payloadB64: string, secret: string): string {
 
 export function signLocalStorageToken(bucket: StorageBucket, objectPath: string, ttlSeconds: number, downloadFileName?: string): string {
   const secret = getServerEnv().localStorageSigningSecret;
+  if (!secret) throw new Error('LOCAL_STORAGE_SIGNING_SECRET is not configured.');
   const body = Buffer.from(JSON.stringify({
     b: bucket,
     p: objectPath,
@@ -55,7 +56,9 @@ export function signLocalStorageToken(bucket: StorageBucket, objectPath: string,
 export function verifyLocalStorageToken(token: string): { bucket: StorageBucket; path: string; name?: string } {
   const [body, sig] = token.split('.');
   if (!body || !sig) throw new Error('Invalid signed file link.');
-  const expected = signPayload(body, getServerEnv().localStorageSigningSecret);
+  const secret = getServerEnv().localStorageSigningSecret;
+  if (!secret) throw new Error('LOCAL_STORAGE_SIGNING_SECRET is not configured.');
+  const expected = signPayload(body, secret);
   if (Buffer.byteLength(sig) !== Buffer.byteLength(expected)) throw new Error('Invalid signature.');
   if (!crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(expected))) throw new Error('Invalid signature.');
   const parsed = JSON.parse(Buffer.from(body, 'base64url').toString('utf8')) as { b: string; p: string; exp: number; n?: string };

@@ -68,17 +68,15 @@ export default async function TemplateDetailPage({ params }: { params: Promise<{
       </nav>
       <section className="py-8">
         <div className="mx-auto grid max-w-6xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:items-start">
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-slate-100 p-3 dark:border-slate-700 dark:bg-slate-800">
-            <div className="mx-auto w-fit shadow-md ring-1 ring-slate-200">
-              <ResumePreview
-                content={sample.content}
-                design={isActive ? createDefaultDesign(slug) : design}
-                template={def ?? getTemplateBySlug('ats-classic')!}
-                paper="A4"
-                zoom={0.62}
-              />
-            </div>
-            <p className="mt-3 text-center text-[11px] text-slate-500">Visual preview rendered with a fictional sample persona — not a real customer.</p>
+          <div className="min-w-0 overflow-hidden rounded-xl border border-slate-200 bg-slate-100 p-2 sm:p-3 dark:border-slate-700 dark:bg-slate-800">
+            <ResumePreview
+              content={sample.content}
+              design={isActive ? createDefaultDesign(slug) : design}
+              template={def ?? getTemplateBySlug('ats-classic')!}
+              paper="A4"
+              zoom={0.75}
+            />
+            <p className="mt-2 text-center text-[11px] text-slate-500">Visual preview rendered with a fictional sample persona — not a real customer.</p>
           </div>
 
           <div className="space-y-5">

@@ -167,8 +167,8 @@ export function ImportReviewModal({
                     {extracted.draft.experience.length} jobs · {extracted.draft.education.length} education · {extracted.draft.projects.length} projects · {extracted.draft.technicalSkills.length} skills
                   </span>
                 </p>
-                <div className="max-h-80 overflow-auto rounded bg-slate-100 p-2 dark:bg-slate-800">
-                  <ResumePreview content={extracted.draft} design={previewDesign} template={previewTemplate} zoom={0.5} thumbnail />
+                <div className="overflow-hidden rounded bg-slate-100 dark:bg-slate-800">
+                  <ResumePreview content={extracted.draft} design={previewDesign} template={previewTemplate} className="max-h-80 overflow-y-auto" />
                 </div>
               </div>
             </div>

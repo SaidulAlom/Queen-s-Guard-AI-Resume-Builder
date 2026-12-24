@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  Undo2, Redo2, Save, Download, History, Upload, WifiOff, CloudCheck, Loader2, Sparkles, Menu,
+  Undo2, Redo2, Save, Download, History, Upload, WifiOff, CloudCheck, Loader2, Sparkles, Menu, ZoomIn, ZoomOut,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -35,9 +35,13 @@ import { VersionsModal } from './versions-modal';
 import { TailorPanel } from './tailor-panel';
 import { AiHelperModal, type AiModalRequest } from './ai-helper-modal';
 import { ImportReviewModal } from '@/components/import/import-review-modal';
+import { WizardSteps } from './wizard-steps';
+import { PhrasePicker } from './phrase-picker';
+import { getSuggestedPackForFlow } from '@/features/resume/phrase-library';
 import { guidedCurriculum, type GuidedQuestion } from '@/features/resume/guided-interview';
 
 type TabKey = 'content' | 'design' | 'analyze' | 'tailor' | 'export';
+type ContentMode = 'form' | 'wizard' | 'chat';
 type SaveState = 'saved_local' | 'dirty' | 'saving' | 'saved_cloud' | 'offline' | 'error';
 
 export function ResumeEditor({
@@ -46,6 +50,7 @@ export function ResumeEditor({
   initialFlow = 'general',
   initialTemplateSlug = 'ats-classic',
   initialTab = 'content',
+  initialContentMode = 'form',
   initialSection,
   tailoringEntitled = false,
 }: {
@@ -54,6 +59,7 @@ export function ResumeEditor({
   initialFlow?: ResumeFlow;
   initialTemplateSlug?: string;
   initialTab?: TabKey;
+  initialContentMode?: ContentMode;
   initialSection?: string | null;
   tailoringEntitled?: boolean;
 }) {
@@ -72,8 +78,10 @@ export function ResumeEditor({
   const [lastSavedLabel, setLastSavedLabel] = useState<string>('Saved locally on this device');
   const [online, setOnline] = useState(true);
   const [activeTab, setActiveTab] = useState<TabKey>(initialTab);
-  const [contentMode, setContentMode] = useState<'form' | 'chat'>('form');
+  const [contentMode, setContentMode] = useState<ContentMode>(initialContentMode);
   const [mobilePane, setMobilePane] = useState<'edit' | 'preview'>('edit');
+  const [previewZoom, setPreviewZoom] = useState<'fit' | number>('fit');
+  const [fittedScale, setFittedScale] = useState<number>(1);
   const [undoStack, setUndoStack] = useState<ResumeContent[]>([]);
   const [redoStack, setRedoStack] = useState<ResumeContent[]>([]);
   const [localDraftId, setLocalDraftId] = useState<string>(() => initialResume ? `cloud:${initialResume.id}` : 'pending-init');
@@ -525,7 +533,7 @@ export function ResumeEditor({
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div id="editor-workspace" className="min-h-screen bg-slate-50 dark:bg-slate-950">
       {/* Top editor toolbar */}
       <div className="sticky top-0 z-30 rounded-t-lg border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
         <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-3 py-2.5 sm:px-4">
@@ -604,7 +612,7 @@ export function ResumeEditor({
         </div>
       </div>
 
-      <div className="mx-auto grid grid-cols-[minmax(0,1fr)] max-w-[1600px] gap-5 px-3 py-4 lg:grid-cols-[minmax(0,1fr)_minmax(420px,560px)] xl:grid-cols-[minmax(0,1fr)_640px] sm:px-4">
+      <div className="mx-auto grid grid-cols-[minmax(0,1fr)] max-w-[1600px] gap-5 px-3 py-4 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,0.95fr)] xl:grid-cols-[minmax(0,1fr)_minmax(480px,620px)] sm:px-4">
         {/* Left editing column */}
         <div className={`min-w-0 space-y-4 ${mobilePane === 'edit' ? 'block' : 'hidden lg:block'}`}>
           <div className="flex w-full flex-wrap min-h-11 items-center gap-1 rounded-lg bg-slate-100 p-1 text-slate-700 dark:bg-slate-800 dark:text-slate-200" role="group" aria-label="Editor sections">
@@ -623,7 +631,8 @@ export function ResumeEditor({
 
           <div className={activeTab === 'content' ? 'block space-y-4' : 'hidden'}>
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg bg-white p-2 dark:bg-slate-900">
-              <div className="flex gap-1">
+              <div className="flex flex-wrap gap-1">
+                <button type="button" onClick={() => setContentMode('wizard')} className={`min-h-11 rounded-md px-3 text-sm font-medium ${contentMode === 'wizard' ? 'bg-blue-50 text-[#1D4ED8] dark:bg-blue-950 dark:text-blue-200' : 'text-slate-600 dark:text-slate-300'}`}>Step-by-step wizard</button>
                 <button type="button" onClick={() => setContentMode('form')} className={`min-h-11 rounded-md px-3 text-sm font-medium ${contentMode === 'form' ? 'bg-blue-50 text-[#1D4ED8] dark:bg-blue-950 dark:text-blue-200' : 'text-slate-600 dark:text-slate-300'}`}>Form editor</button>
                 <button type="button" onClick={() => setContentMode('chat')} className={`flex min-h-11 items-center gap-1 rounded-md px-3 text-sm font-medium ${contentMode === 'chat' ? 'bg-blue-50 text-[#1D4ED8] dark:bg-blue-950 dark:text-blue-200' : 'text-slate-600 dark:text-slate-300'}`}><Sparkles className="h-3.5 w-3.5" /> Guided questions</button>
               </div>
@@ -632,7 +641,15 @@ export function ResumeEditor({
               ) : null}
             </div>
 
-            {contentMode === 'chat' ? (
+            {contentMode === 'wizard' ? (
+              <WizardSteps
+                content={content}
+                flow={initialFlow}
+                onMutateContent={mutateContent}
+                onAiRequest={setAiRequest}
+                onJumpTab={(t) => setActiveTab(t)}
+              />
+            ) : contentMode === 'chat' ? (
               <div className="space-y-4 rounded-lg border border-blue-200 bg-white p-4 dark:border-blue-900 dark:bg-slate-900">
                 <div className="flex items-center justify-between text-xs text-slate-500">
                   <span>Fresher / role builder · Question {Math.min(chatCursor + 1, curriculum.length)} of {curriculum.length}</span>
@@ -706,7 +723,37 @@ export function ResumeEditor({
                           Show
                         </label>
                       </div>
-                      {renderSectionEditor(key)}
+                      {body}
+                      {(key === 'experience' || key === 'technicalSkills' || key === 'summary') ? (
+                        <details className="mt-3">
+                          <summary className="cursor-pointer select-none text-xs font-semibold text-[#1D4ED8] hover:underline">
+                            {key === 'experience' ? '+ Browse pre-written bullet starters' : key === 'technicalSkills' ? '+ Browse suggested role skills' : '+ Browse ready-made summary starters'}
+                          </summary>
+                          <div className="mt-2">
+                            <PhrasePicker
+                              kind={key === 'experience' ? 'bullets' : key === 'technicalSkills' ? 'skills' : 'summaries'}
+                              defaultRoleId={getSuggestedPackForFlow(initialFlow)}
+                              existingItems={key === 'technicalSkills' ? content.technicalSkills : []}
+                              onSelect={(text) => {
+                                if (key === 'summary') {
+                                  mutateContent((c) => ({ ...c, summary: text }), { groupKey: `phrase-sum-${Date.now()}`, forceSnapshot: true });
+                                } else if (key === 'technicalSkills') {
+                                  mutateContent((c) => c.technicalSkills.some((x) => x.toLowerCase() === text.toLowerCase()) ? c : ({ ...c, technicalSkills: [...c.technicalSkills, text] }), { groupKey: `phrase-skill-${text}`, forceSnapshot: true });
+                                } else {
+                                  mutateContent((c) => {
+                                    if (c.experience.length === 0) return c;
+                                    const first = c.experience[0]!;
+                                    return {
+                                      ...c,
+                                      experience: [{ ...first, bullets: [...first.bullets.filter((b) => b.trim().length > 0), text] }, ...c.experience.slice(1)],
+                                    };
+                                  }, { groupKey: `phrase-exp-${Date.now()}`, forceSnapshot: true });
+                                }
+                              }}
+                            />
+                          </div>
+                        </details>
+                      ) : null}
                     </section>
                   );
                 })}
@@ -769,6 +816,7 @@ export function ResumeEditor({
               onPaperChange={(p) => { stateRef.current.paper = p; setPaper(p); scheduleServerSave(); }}
               ensureCloudResume={ensureCloudResume}
               allowAutoGuestSession
+              compactPreview
             />
           </div>
         </div>
@@ -777,19 +825,70 @@ export function ResumeEditor({
         <div className={`min-w-0 ${mobilePane === 'preview' ? 'block' : 'hidden lg:block'}`}>
           <div className="lg:sticky lg:top-20 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-900">
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Badge variant="outline">Paper: {paper}</Badge>
                 <span className="text-slate-600 dark:text-slate-300">Estimated pages: {estimatedPages}</span>
               </div>
-              <div className="flex items-center gap-2">
-                <select aria-label="Preview paper size" value={paper} onChange={(e) => { const p = e.target.value as 'A4' | 'Letter'; setPaper(p); stateRef.current.paper = p; scheduleServerSave(); }} className="min-h-11 rounded-md border border-slate-300 bg-white px-2 text-xs dark:border-slate-600 dark:bg-slate-950">
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex items-center rounded-md border border-slate-300 bg-white dark:border-slate-600 dark:bg-slate-950" role="group" aria-label="Preview zoom controls">
+                  <button
+                    type="button"
+                    aria-label="Zoom out preview"
+                    title="Zoom out"
+                    disabled={(previewZoom === 'fit' ? fittedScale : previewZoom) <= 0.3}
+                    onClick={() => {
+                      const current = previewZoom === 'fit' ? fittedScale : previewZoom;
+                      setPreviewZoom(Math.max(0.3, Math.round((current - 0.1) * 10) / 10));
+                    }}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-l-md text-slate-700 hover:bg-slate-100 disabled:opacity-40 lg:min-h-9 lg:min-w-9 dark:text-slate-200 dark:hover:bg-slate-800"
+                  >
+                    <ZoomOut className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    aria-label={
+                      previewZoom === 'fit'
+                        ? `Fit (${Math.round(fittedScale * 100)}%) — preview fitted to width`
+                        : `${Math.round(previewZoom * 100)}% — reset preview zoom to fit width`
+                    }
+                    aria-pressed={previewZoom === 'fit'}
+                    title="Fit page to preview width"
+                    onClick={() => setPreviewZoom('fit')}
+                    className={`inline-flex min-h-11 items-center justify-center border-x border-slate-300 px-2.5 text-xs font-medium lg:min-h-9 dark:border-slate-600 ${previewZoom === 'fit' ? 'bg-blue-50 text-[#1D4ED8] dark:bg-blue-950/60 dark:text-blue-200' : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'}`}
+                  >
+                    {previewZoom === 'fit' ? `Fit (${Math.round(fittedScale * 100)}%)` : `${Math.round(previewZoom * 100)}%`}
+                  </button>
+                  <button
+                    type="button"
+                    aria-label="Zoom in preview"
+                    title="Zoom in"
+                    disabled={(previewZoom === 'fit' ? fittedScale : previewZoom) >= 1.4}
+                    onClick={() => {
+                      const current = previewZoom === 'fit' ? fittedScale : previewZoom;
+                      setPreviewZoom(Math.min(1.4, Math.round((current + 0.1) * 10) / 10));
+                    }}
+                    className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-r-md text-slate-700 hover:bg-slate-100 disabled:opacity-40 lg:min-h-9 lg:min-w-9 dark:text-slate-200 dark:hover:bg-slate-800"
+                  >
+                    <ZoomIn className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+                <select aria-label="Preview paper size" value={paper} onChange={(e) => { const nextPaper = e.target.value as 'A4' | 'Letter'; setPaper(nextPaper); stateRef.current.paper = nextPaper; scheduleServerSave(); }} className="min-h-11 rounded-md border border-slate-300 bg-white px-2 text-xs lg:min-h-9 dark:border-slate-600 dark:bg-slate-950">
                   <option value="A4">A4</option>
                   <option value="Letter">Letter</option>
                 </select>
               </div>
             </div>
-            <div className="overflow-auto rounded-xl border border-slate-300 bg-slate-200 p-2 shadow-inner dark:border-slate-700 dark:bg-slate-800">
-              <ResumePreview content={content} design={design} template={tpl} paper={paper} zoom={1} className="mx-auto" />
+            <div className="overflow-hidden rounded-xl border border-slate-300 bg-slate-200 shadow-inner dark:border-slate-700 dark:bg-slate-800">
+              <ResumePreview
+                content={content}
+                design={design}
+                template={tpl}
+                paper={paper}
+                fitToWidth={previewZoom === 'fit'}
+                zoom={previewZoom === 'fit' ? 1 : previewZoom}
+                onScaleChange={setFittedScale}
+                className="lg:max-h-[calc(100vh-12rem)] lg:overflow-y-auto"
+              />
             </div>
             {credits ? (
               <div className="grid grid-cols-2 gap-2">

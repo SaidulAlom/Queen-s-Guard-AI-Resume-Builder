@@ -81,8 +81,8 @@ export function UsersPanel({ initialUsers }: { initialUsers: AdminUserRow[] }) {
       <CardContent className="space-y-4">
         <Feedback msg={msg} err={err} />
         <form onSubmit={(e) => void search(e)} className="flex flex-wrap items-center gap-2">
-          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, email (supports @), referral code or user UUID" className="min-w-[280px] flex-1" aria-label="Search users" />
-          <Button type="submit" disabled={searching} className="min-h-11">{searching ? 'Searching…' : 'Search users'}</Button>
+          <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search by name, email (supports @), referral code or user UUID" className="min-w-0 w-full flex-1 sm:min-w-[240px]" aria-label="Search users" />
+          <Button type="submit" disabled={searching} className="min-h-11 w-full sm:w-auto">{searching ? 'Searching…' : 'Search users'}</Button>
         </form>
         <div className="space-y-3">
           {users.length === 0 ? <p className="text-sm text-slate-500">No matching users found.</p> : null}
@@ -93,9 +93,9 @@ export function UsersPanel({ initialUsers }: { initialUsers: AdminUserRow[] }) {
             return (
               <div key={u.id} className="rounded-lg border border-slate-200 p-3 text-xs dark:border-slate-700">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div>
-                    <p className="font-semibold text-sm">{u.name || 'Unnamed'} · <span className="font-mono font-normal text-slate-500">{u.email || 'No email (guest)'}</span></p>
-                    <p className="text-slate-500">ID {u.id} · Joined {formatDateTime(u.createdAt)} · Credits: {u.lightCredits ?? 0} light, {u.deepCredits ?? 0} deep</p>
+                  <div className="min-w-0">
+                    <p className="break-words text-sm font-semibold">{u.name || 'Unnamed'} · <span className="break-all font-mono font-normal text-slate-500">{u.email || 'No email (guest)'}</span></p>
+                    <p className="break-all text-slate-500">ID {u.id} · Joined {formatDateTime(u.createdAt)} · Credits: {u.lightCredits ?? 0} light, {u.deepCredits ?? 0} deep</p>
                   </div>
                   <Badge variant={u.status === 'active' ? 'default' : 'danger'}>{u.status}</Badge>
                 </div>
@@ -161,7 +161,7 @@ export function RefundsPanel({ refunds }: { refunds: Array<Record<string, unknow
                 <div className="mt-3 space-y-2">
                   <Label className="text-[11px]">Admin decision reason (required, recorded in audit log)</Label>
                   <div className="flex flex-wrap gap-2">
-                    <Input value={reason} onChange={(e) => setReasons((s) => ({ ...s, [r.id]: e.target.value }))} placeholder="e.g. verified technical failure / outside policy" className="min-w-[260px] flex-1" />
+                    <Input value={reason} onChange={(e) => setReasons((s) => ({ ...s, [r.id]: e.target.value }))} placeholder="e.g. verified technical failure / outside policy" className="min-w-0 w-full flex-1 sm:min-w-[240px]" />
                     <Button size="sm" disabled={busy !== null || reason.trim().length < 3} onClick={() => void run(r.id, { action: 'refund.approve', refundId: r.id, reason })}>Approve refund</Button>
                     <Button size="sm" variant="outline" disabled={busy !== null || reason.trim().length < 3} onClick={() => void run(r.id + 'rej', { action: 'refund.reject', refundId: r.id, reason })}>Reject</Button>
                   </div>
@@ -205,8 +205,8 @@ export function PaymentsPanel({ payments, orders }: { payments: Array<Record<str
                 <p className="mt-1 text-slate-500">Method {String(p.method || '—')} · Captured {p.captured_at ? formatDateTime(String(p.captured_at)) : '—'} · User {String(p.user_id || '—')}</p>
                 {rem > 0 && (p.status === 'captured' || p.status === 'partially_refunded') ? (
                   <div className="mt-2 flex flex-wrap items-end gap-2">
-                    <div className="w-32"><Label className="text-[11px]">Refund ₹</Label><Input value={amountByPay[p.id] ?? String((rem / 100).toFixed(2))} onChange={(e) => setAmountByPay((s) => ({ ...s, [p.id]: e.target.value }))} /></div>
-                    <Input value={reason} onChange={(e) => setReasonByPay((s) => ({ ...s, [p.id]: e.target.value }))} placeholder="Reason (mandatory for manual refund)" className="min-w-[200px] flex-1" aria-label="Manual refund reason" />
+                    <div className="w-full sm:w-32"><Label className="text-[11px]">Refund ₹</Label><Input value={amountByPay[p.id] ?? String((rem / 100).toFixed(2))} onChange={(e) => setAmountByPay((s) => ({ ...s, [p.id]: e.target.value }))} /></div>
+                    <Input value={reason} onChange={(e) => setReasonByPay((s) => ({ ...s, [p.id]: e.target.value }))} placeholder="Reason (mandatory for manual refund)" className="min-w-0 w-full flex-1 sm:min-w-[200px]" aria-label="Manual refund reason" />
                     <Button size="sm" variant="outline" disabled={busy !== null || reason.trim().length < 3} onClick={() => void run(p.id, {
                       action: 'refund.manual', paymentId: p.id,
                       amountPaise: Math.round(Number(amountByPay[p.id] ?? String(rem / 100)) * 100), reason,
@@ -402,8 +402,8 @@ export function FlagsPanel({ flags, aiCapPaise, aiSpentTodayPaise, gstRegistered
         <CardContent className="space-y-3 text-xs">
           <p>Today&apos;s estimated AI cost: <strong>{formatPaiseInr(aiSpentTodayPaise)}</strong> of <strong>{formatPaiseInr(aiCapPaise)}</strong> ({pct}% of cap). Alert fires at 70% of cap; free-user AI stops at 100% (IST midnight reset).</p>
           <div className="flex flex-wrap items-end gap-2">
-            <div><Label>Daily spend cap (₹)</Label><Input type="number" className="mt-1 w-32" value={capInr} onChange={(e) => setCapInr(e.target.value)} min={10} /></div>
-            <div className="flex-1 min-w-[200px]"><Label>Reason</Label><Input className="mt-1" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason for changing daily cap" /></div>
+            <div className="w-full sm:w-auto"><Label>Daily spend cap (₹)</Label><Input type="number" className="mt-1 w-full sm:w-32" value={capInr} onChange={(e) => setCapInr(e.target.value)} min={10} /></div>
+            <div className="min-w-0 w-full flex-1 sm:min-w-[200px]"><Label>Reason</Label><Input className="mt-1" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Reason for changing daily cap" /></div>
             <Button disabled={busy !== null || reason.trim().length < 3 || Number(capInr) * 100 < 1000} onClick={() => void run('cap', { action: 'ai.cap', dailySpendCapPaise: Number(capInr) * 100, reason })}>Update cap</Button>
           </div>
           <p className="text-slate-500">GST registered status (`app_settings.billing.gstRegistered`): <strong>{gstRegistered ? 'true' : 'false (no GST charged or shown — default safe setting)'}</strong>. GST toggles should be done by an accountant-authorised operator in `app_settings.billing` together with a verified GSTIN in `seller.gstin`.</p>
@@ -451,13 +451,13 @@ export function SupportPanel({ tickets, cannedReplies, emailConfigured }: { tick
               </div>
               <Textarea rows={3} value={replyById[t.id] ?? ''} onChange={(e) => setReplyById((s) => ({ ...s, [t.id]: e.target.value }))} placeholder="Write your reply…" />
               <div className="flex flex-wrap items-center gap-2">
-                <Select className="w-44" value={statusById[t.id] || 'waiting_on_user'} onChange={(e) => setStatusById((s) => ({ ...s, [t.id]: e.target.value }))}>
+                <Select className="w-full sm:w-44" value={statusById[t.id] || 'waiting_on_user'} onChange={(e) => setStatusById((s) => ({ ...s, [t.id]: e.target.value }))}>
                   <option value="waiting_on_user">Waiting on user</option>
                   <option value="in_progress">In progress</option>
                   <option value="resolved">Resolved</option>
                   <option value="closed">Closed</option>
                 </Select>
-                <Input value={reasonById[t.id] || ''} onChange={(e) => setReasonById((s) => ({ ...s, [t.id]: e.target.value }))} placeholder="Audit reason (e.g. answering user ticket)" className="min-w-[200px] flex-1" />
+                <Input value={reasonById[t.id] || ''} onChange={(e) => setReasonById((s) => ({ ...s, [t.id]: e.target.value }))} placeholder="Audit reason (e.g. answering user ticket)" className="min-w-0 w-full flex-1 sm:min-w-[200px]" />
                 <Button size="sm" disabled={busy !== null || (replyById[t.id] || '').trim().length < 5 || (reasonById[t.id] || '').trim().length < 3}
                   onClick={() => void run(t.id, {
                     action: 'support.reply', ticketId: t.id,
@@ -486,7 +486,7 @@ export function HealthPanel({ jobs }: { jobs: Array<Record<string, unknown> & { 
           <Feedback msg={msg} err={err} />
           <p>Same functions called by `POST /api/internal/jobs` (Bearer <code>CRON_SECRET</code>). In this environment, missing Resend keys cause email jobs to end as <code>cancelled</code> with code <code>EMAIL_PROVIDER_NOT_CONFIGURED</code> — never marked delivered!</p>
           <div className="flex flex-wrap items-end gap-2">
-            <div className="min-w-[220px] flex-1"><Label>Reason</Label><Input value={reason} onChange={(e) => setReason(e.target.value)} /></div>
+            <div className="min-w-0 w-full flex-1 sm:min-w-[220px]"><Label>Reason</Label><Input value={reason} onChange={(e) => setReason(e.target.value)} /></div>
             <Button disabled={busy !== null || reason.trim().length < 3} onClick={() => void run('runall', { action: 'jobs.run', mode: 'all', reason })}>{busy === 'runall' ? 'Running…' : 'Run due jobs + retention now'}</Button>
           </div>
         </CardContent>

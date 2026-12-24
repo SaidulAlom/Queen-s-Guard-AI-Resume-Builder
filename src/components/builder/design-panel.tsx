@@ -93,9 +93,9 @@ export function DesignPanel({
 
       <div>
         <p className="text-sm font-semibold text-slate-900 dark:text-white">Font family (tested embedded fonts)</p>
-        <div className="mt-2 flex gap-2">
+        <div className="mt-2 flex flex-wrap gap-2">
           {(['sans', 'serif'] as const).map((ff) => (
-            <Button key={ff} type="button" variant={design.fontFamily === ff ? 'default' : 'outline'} className="min-h-11" onClick={() => onChange({ ...design, fontFamily: ff })}>
+            <Button key={ff} type="button" variant={design.fontFamily === ff ? 'default' : 'outline'} className="min-h-11 h-auto whitespace-normal py-2 text-center" onClick={() => onChange({ ...design, fontFamily: ff })}>
               {ff === 'sans' ? 'Sans-serif (clean & modern)' : 'Serif (classic & editorial)'}
             </Button>
           ))}

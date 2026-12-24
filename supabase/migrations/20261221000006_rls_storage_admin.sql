@@ -117,7 +117,9 @@ ON CONFLICT (id) DO UPDATE SET public = false, file_size_limit = EXCLUDED.file_s
 DO $$
 BEGIN
   IF EXISTS (SELECT 1 FROM pg_tables WHERE schemaname = 'storage' AND tablename = 'objects') THEN
-    ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+    IF NOT (SELECT rowsecurity FROM pg_tables WHERE schemaname = 'storage' AND tablename = 'objects') THEN
+      ALTER TABLE storage.objects ENABLE ROW LEVEL SECURITY;
+    END IF;
     EXECUTE 'DROP POLICY IF EXISTS qg_owner_read_private_exports_imports ON storage.objects';
     EXECUTE $sql$CREATE POLICY qg_owner_read_private_exports_imports ON storage.objects FOR SELECT TO authenticated
       USING (

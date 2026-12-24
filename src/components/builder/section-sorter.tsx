@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useId, useState } from 'react';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, type DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, useSortable, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -70,6 +70,7 @@ export function SectionOrganizer({
   onChange: (next: ResumeContent) => void;
   onSnapshotNow?: () => void;
 }) {
+  const dndId = useId();
   const [customTitle, setCustomTitle] = useState('');
   const [addOpen, setAddOpen] = useState(false);
   const sensors = useSensors(
@@ -144,6 +145,7 @@ export function SectionOrganizer({
       </div>
       <p className="mt-1 text-[11px] text-slate-500">Drag the handle or use ↑ ↓ buttons. Use the eye to hide sections you don’t need.</p>
       <DndContext
+        id={dndId}
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragEnd={(event: DragEndEvent) => {

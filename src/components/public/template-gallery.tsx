@@ -47,9 +47,7 @@ export function TemplateGallery({ templates, sampleContent, showInactiveSection 
           return (
             <Card key={t.slug} className="flex flex-col overflow-hidden" data-testid={`template-card-${t.slug}`}>
               <div className="relative h-56 overflow-hidden bg-slate-100 p-3 dark:bg-slate-800">
-                <div className="mx-auto w-fit shadow-md ring-1 ring-slate-200">
-                  <ResumePreview content={sampleContent} design={design} template={def} paper="A4" thumbnail zoom={0.31} />
-                </div>
+                <ResumePreview content={sampleContent} design={design} template={def} paper="A4" thumbnail zoom={0.31} />
               </div>
               <CardContent className="flex flex-1 flex-col space-y-3">
                 <div className="flex flex-wrap items-center gap-1.5">

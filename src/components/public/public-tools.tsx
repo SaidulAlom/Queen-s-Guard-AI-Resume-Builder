@@ -26,11 +26,11 @@ export function SearchableFaq({ items }: { items: FaqItem[] }) {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap gap-3">
-        <div className="min-w-[240px] flex-1">
+        <div className="min-w-0 w-full flex-1 sm:min-w-[220px]">
           <Label htmlFor="faq-search" className="sr-only">Search questions</Label>
           <Input id="faq-search" type="search" value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search questions (refund, free PDF, consent, ATS…)" />
         </div>
-        <Select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Filter by FAQ category" className="w-auto min-w-[180px]">
+        <Select value={cat} onChange={(e) => setCat(e.target.value)} aria-label="Filter by FAQ category" className="w-full sm:w-auto sm:min-w-[180px]">
           {cats.map((c) => <option key={c} value={c}>{c}</option>)}
         </Select>
       </div>

@@ -3,6 +3,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { ApiError, getClientIp, getRequestId, jsonError, jsonOk, parseJsonBody } from '@/lib/api';
 import { createAdminSupabaseClient } from '@/lib/supabase/server';
 import { sha256Hex } from '@/lib/security/crypto';
+import { getServerEnv } from '@/lib/env';
 import { verifyTurnstileToken } from '@/lib/security/turnstile';
 
 export const dynamic = 'force-dynamic';
@@ -21,7 +22,7 @@ export async function POST(request: Request) {
   try {
     const body = await parseJsonBody(request, schema, 30_000);
     const ip = getClientIp(request);
-    const ipHash = sha256Hex(`contact-ip:${ip}:${process.env.RATE_LIMIT_HASH_SALT ?? 's'}`);
+    const ipHash = sha256Hex(`contact-ip:${ip}:${getServerEnv().rateLimitHashSalt}`);
     const admin = createAdminSupabaseClient();
     const { data: allowed } = await admin.rpc('check_rate_limit', { p_key_hash: `contact_5day:${ipHash}`, p_limit: 5, p_window_seconds: 86400 });
     if (allowed === false) throw new ApiError('RATE_LIMITED', 'Too many messages sent from this network today (limit 5 per day). Email support directly if urgent.', 429);

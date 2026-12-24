@@ -41,7 +41,7 @@ export default async function AppSectionLayout({ children }: { children: React.R
               {isAdmin ? <Link href="/admin" className="rounded-md border border-blue-200 bg-blue-50 px-2.5 py-2 font-semibold text-blue-800 dark:border-blue-800 dark:bg-blue-950 dark:text-blue-100">Admin</Link> : null}
               <Link href="/pricing" className="rounded-md px-2.5 py-2 font-medium text-slate-600 hover:text-[#1D4ED8] dark:text-slate-300">Pricing</Link>
               {user ? (
-                <Link href={user.isAnonymous ? '/app/settings' : '/app/settings'} className="max-w-[180px] truncate rounded-md bg-slate-100 px-2.5 py-2 font-medium dark:bg-slate-800">
+                <Link href={user.isAnonymous ? '/app/settings' : '/app/settings'} className="max-w-[150px] truncate rounded-md bg-slate-100 px-2.5 py-2 font-medium sm:max-w-[220px] dark:bg-slate-800">
                   {user.isAnonymous ? 'Guest session' : (user.email || user.name)}
                 </Link>
               ) : (
@@ -51,7 +51,7 @@ export default async function AppSectionLayout({ children }: { children: React.R
           </div>
           <nav aria-label="Workspace navigation" className="mt-3 flex flex-wrap gap-1">
             {navItems.map((n) => (
-              <Link key={n.href} href={n.href} className="rounded-md px-3 py-2 text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-[#1D4ED8] dark:text-slate-200 dark:hover:bg-slate-800">
+              <Link key={n.href} href={n.href} className="inline-flex min-h-10 items-center rounded-md px-2.5 py-1.5 text-sm font-medium text-slate-700 hover:bg-blue-50 hover:text-[#1D4ED8] sm:px-3 sm:py-2 dark:text-slate-200 dark:hover:bg-slate-800">
                 {n.label}
               </Link>
             ))}

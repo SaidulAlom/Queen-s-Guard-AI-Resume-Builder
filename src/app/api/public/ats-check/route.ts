@@ -3,6 +3,7 @@ import { extractResumeUploadText } from '@/lib/upload/inspect';
 import { ApiError, getClientIp, getRequestId, jsonError, jsonOk } from '@/lib/api';
 import { createAdminSupabaseClient } from '@/lib/supabase/server';
 import { sha256Hex } from '@/lib/security/crypto';
+import { getServerEnv } from '@/lib/env';
 import { isFeatureEnabled } from '@/lib/settings';
 
 export const dynamic = 'force-dynamic';
@@ -59,7 +60,7 @@ export async function POST(request: Request) {
     if (resumeText.length > 60_000) resumeText = resumeText.slice(0, 60_000);
     if (jd.length > 8000) jd = jd.slice(0, 8000);
 
-    const ipHash = sha256Hex(`ip:${getClientIp(request)}:${process.env.RATE_LIMIT_HASH_SALT ?? 'salt'}`);
+    const ipHash = sha256Hex(`ip:${getClientIp(request)}:${getServerEnv().rateLimitHashSalt}`);
     const admin = createAdminSupabaseClient();
     const { data: allowed } = await admin.rpc('check_rate_limit', {
       p_key_hash: `public_ats_1day:${ipHash}`,

@@ -4,6 +4,7 @@ import { createAdminSupabaseClient } from '@/lib/supabase/server';
 import { getStorageAdapter } from '@/lib/storage/adapter';
 import { validateUploadBuffer, extractResumeUploadText, MAX_UPLOAD_BYTES } from '@/lib/upload/inspect';
 import { sha256Hex } from '@/lib/security/crypto';
+import { getServerEnv } from '@/lib/env';
 
 export const dynamic = 'force-dynamic';
 
@@ -28,7 +29,7 @@ export async function POST(request: Request) {
   const requestId = getRequestId(request);
   try {
     const user = await requireUser({ allowAnonymous: true });
-    const ipHash = sha256Hex(`upload-ip:${getClientIp(request)}:${process.env.RATE_LIMIT_HASH_SALT ?? 's'}`);
+    const ipHash = sha256Hex(`upload-ip:${getClientIp(request)}:${getServerEnv().rateLimitHashSalt}`);
     const admin = createAdminSupabaseClient();
     const { data: rlOk } = await admin.rpc('check_rate_limit', { p_key_hash: `imports_ip_h:${ipHash}`, p_limit: 20, p_window_seconds: 3600 });
     if (rlOk === false) throw new ApiError('RATE_LIMITED', 'Too many upload attempts from this network in an hour. Please try again later.', 429);

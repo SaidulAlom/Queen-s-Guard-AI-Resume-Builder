@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Download, Lock, CheckCircle2, Loader2, ShieldAlert } from 'lucide-react';
+import { Download, Lock, CheckCircle2, Loader2, ShieldAlert, FileText, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Alert } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
@@ -11,6 +11,7 @@ import { ResumePreview } from '@/components/resume/resume-preview';
 import { getTemplateBySlug } from '@/features/templates/catalog';
 import type { ResumeContent, ResumeDesign } from '@/features/resume/schema';
 import { findAllPlaceholders } from '@/features/resume/facts';
+import { resumeContentToPlainText } from '@/features/resume/plain-text';
 import { decideResumeExport, decideCoverLetterExport } from '@/lib/billing/entitlements';
 import { cn } from '@/lib/utils';
 import { apiFetch, ClientApiError } from '@/lib/client-api';
@@ -91,6 +92,7 @@ export function ExportControls(props: ExportControlsProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState<ExportSuccess | null>(null);
+  const [txtNotice, setTxtNotice] = useState<string | null>(null);
 
   const refreshStatus = useCallback(async () => {
     if (kind === 'cover_letter' ? !coverLetterId : !resumeId) {
@@ -222,8 +224,7 @@ export function ExportControls(props: ExportControlsProps) {
               design={previewDesign}
               template={previewTemplate}
               paper={paperLocal}
-              zoom={0.43}
-              className="origin-top-left mx-auto w-full min-w-0"
+              className="max-h-[540px] overflow-y-auto"
             />
           )}
         </div>
@@ -365,6 +366,69 @@ export function ExportControls(props: ExportControlsProps) {
           <ShieldAlert className="mt-0.5 h-3.5 w-3.5 shrink-0" />
           <span>Entitlements are checked again on our server at download time — browser buttons can never grant paid access.</span>
         </p>
+
+        {kind === 'resume' ? (
+          <div className="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-700 dark:bg-slate-800/40">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="min-w-0">
+                <p className="flex items-center gap-1.5 text-sm font-semibold text-slate-900 dark:text-white">
+                  <FileText className="h-4 w-4 text-[#1D4ED8]" />
+                  Plain text (.txt) — free
+                </p>
+                <p className="mt-0.5 text-xs text-slate-600 dark:text-slate-300">
+                  Clean copy-paste format for strict ATS portals &amp; online job forms. No account required.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="min-h-10"
+                  disabled={placeholders.length > 0 || !attested}
+                  onClick={() => {
+                    const txt = resumeContentToPlainText(content);
+                    const safeName = (title || content.personal.fullName || 'resume')
+                      .toLowerCase()
+                      .replace(/[^a-z0-9]+/g, '-')
+                      .replace(/^-|-$/g, '') || 'resume';
+                    const blob = new Blob([txt], { type: 'text/plain;charset=utf-8' });
+                    const url = URL.createObjectURL(blob);
+                    const a = document.createElement('a');
+                    a.href = url;
+                    a.download = `${safeName}.txt`;
+                    document.body.appendChild(a);
+                    a.click();
+                    a.remove();
+                    setTimeout(() => URL.revokeObjectURL(url), 1000);
+                    setTxtNotice(`Downloaded ${safeName}.txt`);
+                  }}
+                >
+                  <Download className="h-3.5 w-3.5" /> Download .txt
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  className="min-h-10"
+                  disabled={placeholders.length > 0 || !attested}
+                  onClick={async () => {
+                    const txt = resumeContentToPlainText(content);
+                    try {
+                      await navigator.clipboard.writeText(txt);
+                      setTxtNotice('Plain text copied to clipboard!');
+                    } catch {
+                      setTxtNotice('Could not access clipboard — use Download .txt instead.');
+                    }
+                  }}
+                >
+                  <Copy className="h-3.5 w-3.5" /> Copy text
+                </Button>
+              </div>
+            </div>
+            {txtNotice ? <p className="mt-2 text-xs font-medium text-[#15803D]">{txtNotice}</p> : null}
+          </div>
+        ) : null}
       </div>
     </div>
   );
