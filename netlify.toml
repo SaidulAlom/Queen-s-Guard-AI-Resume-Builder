@@ -1,0 +1,9 @@
+[build]
+  command = "npm run build"
+
+[build.environment]
+  NODE_VERSION = "22"
+  # Exclude only non-secret public/config env vars from Netlify's secrets scanner
+  # (avoids false positives on plain words like "production" inside Deno edge-runtime files).
+  # NEVER add real secrets (service-role keys, Razorpay secrets, salts, cron/AI/email keys) here.
+  SECRETS_SCAN_OMIT_KEYS = "APP_RUNTIME_ENV,SUPABASE_STORAGE_MODE,AI_PROVIDER,AI_DAILY_SPEND_CAP_INR,AI_REQUEST_TIMEOUT_MS,GOOGLE_OAUTH_ENABLED,NEXT_PUBLIC_SITE_URL,NEXT_PUBLIC_SUPABASE_URL,NEXT_PUBLIC_SUPABASE_ANON_KEY,NEXT_PUBLIC_SUPABASE_PROXY,NEXT_PUBLIC_TURNSTILE_SITE_KEY,EMAIL_FROM"
